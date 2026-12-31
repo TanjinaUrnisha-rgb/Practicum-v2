@@ -1,7 +1,234 @@
-% Stockroom practicum report. Build with pdfLaTeX from this directory.
+% Stockroom practicum report. All report text and formatting are in this file.
+% Build with pdfLaTeX from this directory. Images and editable diagrams are in
+% the supporting images/ and diagrams/ folders.
+% Use the section comments below to navigate the front matter and chapters.
 \pdfminorversion=7
 \documentclass[12pt,letterpaper,oneside]{report}
-\input{preamble}
+% ===========================================================================
+% Formatting and layout
+% ===========================================================================
+\usepackage[left=1.25in,right=.75in,top=1in,bottom=.9in,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx,textcomp,amsmath}
+\usepackage{graphicx,setspace,indentfirst,array,longtable,booktabs,enumitem,caption,titlesec,tocloft,needspace,fancyhdr}
+\usepackage{xurl,etoolbox,pdflscape}
+% Keep the continuing-table footer stretchable without infinite shrink during page splitting.
+\makeatletter
+\patchcmd{\LT@output}{\vss}{\vfil}{}{}
+\patchcmd{\LT@output}{\vss}{\vfil}{}{}
+\makeatother
+\usepackage[normalem]{ulem}
+\usepackage[hidelinks]{hyperref}
+
+\urlstyle{same}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\setstretch{1.20}
+\setlength{\parindent}{13pt}
+\setlength{\parskip}{3pt plus 1pt minus .7pt}
+\setlength{\emergencystretch}{2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=5000
+\setlist{leftmargin=26pt,topsep=4pt,itemsep=2pt,parsep=0pt}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\raggedbottom
+
+% Chapter dividers follow the sample, with all administrative pages separately set.
+\titleclass{\chapter}{top}
+\titleformat{\chapter}[display]{\centering\bfseries\fontsize{20}{26}\selectfont}
+  {\fontsize{15}{20}\selectfont Chapter \thechapter.}{15pt}{}[\clearpage]
+\titlespacing*{\chapter}{0pt}{.35\textheight}{0pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{15pt plus 2pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 1pt}{4pt}
+
+\newcommand{\frontsection}[1]{%
+  \clearpage\thispagestyle{plain}\vspace*{7pt}%
+  \phantomsection\addcontentsline{toc}{chapter}{#1}%
+  {\centering\bfseries\fontsize{16}{21}\selectfont #1\par}\vspace{22pt}}
+
+\newenvironment{frontprose}{%
+  \begin{spacing}{1.27}\setlength{\parindent}{0pt}%
+  \setlength{\parskip}{8pt plus 1pt minus 1pt}%
+}{\end{spacing}}
+
+\newcommand{\frontsignature}[3]{%
+  \par\addvspace{29pt}\noindent
+  \begin{minipage}[t]{.67\linewidth}
+    \setstretch{1.13}\setlength{\parskip}{3pt}%
+    \rule{.84\linewidth}{.45pt}\par
+    {\footnotesize Signature}\par
+    \textbf{#1}\par
+    #2
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.27\linewidth}
+    \setstretch{1.13}\setlength{\parskip}{3pt}%
+    \ifstrempty{#3}{\rule{.92\linewidth}{.45pt}}{#3}\par
+    {\footnotesize Date}
+  \end{minipage}\par\medskip}
+
+\newcommand{\approvalsignature}[2]{%
+  \par\addvspace{22pt}%
+  \rule{172pt}{.45pt}\par
+  \textbf{#1}\par
+  {\small #2\par}}
+
+\newenvironment{figuregroup}{%
+  \par\addvspace{8pt}\noindent\begin{minipage}{\linewidth}%
+}{\end{minipage}\par\addvspace{6pt}}
+\newcommand{\reporttopic}[1]{\par\Needspace{4\baselineskip}\medskip\noindent\textbf{#1}\enspace}
+
+\captionsetup{labelfont=bf,font={small,singlespacing},labelsep=space,skip=7pt,format=hang}
+\captionsetup[figure]{width=.96\linewidth,position=bottom}
+\captionsetup[table]{width=.96\linewidth,position=top}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\LTpre}{7pt}
+\setlength{\LTpost}{7pt}
+\setlength{\textfloatsep}{13pt plus 3pt minus 3pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\figurebox}[3]{\begin{figure}[htbp]\centering
+  \fbox{\parbox[c][106pt][c]{.79\linewidth}{\centering #1}}
+  \caption{#2}\label{#3}\end{figure}}
+\newcommand{\democapture}[4][.32]{\par\medskip\noindent
+  \begin{minipage}{\linewidth}\centering\captionsetup{type=figure}
+    \includegraphics[width=.92\linewidth,height=#1\textheight,keepaspectratio]{images/stockroom/#2.jpg}
+    \caption{#3}\label{#4}
+  \end{minipage}\par\smallskip}
+\newcommand{\diagramfigure}[3]{\begin{figure}[htbp]\centering
+  \includegraphics[width=\linewidth,height=.68\textheight,keepaspectratio]{images/diagrams/#1.pdf}
+  \caption{#2}\label{#3}\end{figure}}
+\newcommand{\fixeddiagramfigure}[4][.69]{\par\medskip\noindent
+  \begin{minipage}{\linewidth}\centering\captionsetup{type=figure}
+    \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{images/diagrams/#2.pdf}
+    \caption{#3}\label{#4}
+  \end{minipage}\par\medskip}
+
+
+% Landscape pages keep each complete model on one readable sheet.
+\newcommand{\landscapediagram}[3]{%
+  \begin{landscape}
+    \thispagestyle{empty}
+    \vspace*{\fill}
+    \noindent\begin{minipage}{\linewidth}
+      \centering\captionsetup{type=figure}
+      \includegraphics[width=\linewidth,height=.88\textheight,keepaspectratio]{images/diagrams/#1.pdf}
+      \caption{#2}\label{#3}
+    \end{minipage}
+    \par\vspace*{\fill}
+    \noindent\makebox[\linewidth]{\small\thepage}\par
+  \end{landscape}}
+
+
+\newcommand{\erdfoldout}[3]{%
+  \clearpage
+  \newgeometry{layoutwidth=11in,layoutheight=17in,left=.68in,right=.68in,top=.64in,bottom=.64in}
+  \pdfpagewidth=11in
+  \pdfpageheight=17in
+  \begin{landscape}
+    \thispagestyle{empty}
+    \vspace*{\fill}
+    \noindent\begin{minipage}{\linewidth}
+      \centering\captionsetup{type=figure}
+      \includegraphics[width=\linewidth,height=.89\textheight,keepaspectratio]{images/diagrams/#1.pdf}
+      \caption{#2}\label{#3}
+    \end{minipage}
+    \par\vspace*{\fill}
+    \noindent\makebox[\linewidth]{\small\thepage}\par
+  \end{landscape}
+  \restoregeometry
+  \pdfpagewidth=\paperwidth
+  \pdfpageheight=\paperheight}
+
+\newcommand{\riskcard}[4]{\par\addvspace{7pt}\noindent
+  \begin{minipage}{\linewidth}\centering
+    \captionsetup{type=table}\caption{#1}\small\setstretch{1.10}
+    \begin{tabular}{@{}P{.22\linewidth}P{.70\linewidth}@{}}
+    \toprule Element & Response\\\midrule
+    Mitigation & #2\\
+    Monitoring & #3\\
+    Management & #4\\\bottomrule
+    \end{tabular}
+  \end{minipage}\par\medskip}
+\newcommand{\costblock}[2]{\par\addvspace{7pt}\noindent
+  \begin{minipage}{\linewidth}\centering
+    \captionsetup{type=table}\caption{#1}\small\setstretch{1.10}
+    \begin{tabular}{@{}P{.42\linewidth}P{.32\linewidth}r@{}}
+    \toprule Item & Basis & BDT\\\midrule #2\bottomrule
+    \end{tabular}
+  \end{minipage}\par\medskip}
+\newcommand{\testcard}[5]{\par\addvspace{7pt}\noindent
+  \begin{minipage}{\linewidth}\centering
+    \captionsetup{type=table}\caption{#1}\small\setstretch{1.10}
+    \begin{tabular}{@{}P{.22\linewidth}P{.70\linewidth}@{}}
+    \toprule Field & Evidence\\\midrule
+    Testing scenario & #2\\
+    Inputs and action & #3\\
+    Desired output & #4\\
+    Actual output & #5\\
+    Status & Pass\\
+    \bottomrule
+    \end{tabular}
+  \end{minipage}\par\medskip}
+
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries\large}
+\renewcommand{\cftaftertoctitle}{\hfill\mbox{}}
+\renewcommand{\cftloftitlefont}{\hfill\bfseries\large}
+\renewcommand{\cftafterloftitle}{\hfill\mbox{}}
+\renewcommand{\cftlottitlefont}{\hfill\bfseries\large}
+\renewcommand{\cftafterlottitle}{\hfill\mbox{}}
+\renewcommand{\cftchappresnum}{Chapter }
+\renewcommand{\cftchapaftersnum}{.}
+\setlength{\cftchapnumwidth}{73pt}
+\setlength{\cftsecindent}{15pt}
+\setlength{\cftsecnumwidth}{30pt}
+\setlength{\cftsubsecindent}{38pt}
+\setlength{\cftsubsecnumwidth}{37pt}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforechapskip}{4pt}
+\renewcommand{\cftfigpresnum}{Figure }
+\setlength{\cftfignumwidth}{63pt}
+\renewcommand{\cfttabpresnum}{Table }
+\setlength{\cfttabnumwidth}{60pt}
+
+\fancypagestyle{continuinglist}{%
+  \fancyhf{}
+  \fancyhead[L]{\small\itshape\ListTitle\ (continued)}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\newcommand{\reportlist}[3][]{%
+  \clearpage\begingroup
+  \def\ListTitle{#2}\pagestyle{continuinglist}\thispagestyle{plain}
+  \setlength{\parskip}{0pt}%
+  \small\setstretch{1.17}%
+  #1#3\clearpage\endgroup}
+\newcommand{\contentsspacing}{%
+  \setstretch{1.0}\fontsize{10.5}{12.2}\selectfont
+  \setlength{\baselineskip}{12.35pt}%
+  \setlength{\cftbeforechapskip}{2pt}}
+\setlength{\cftbeforetoctitleskip}{16pt}
+\setlength{\cftaftertoctitleskip}{19pt}
+\setlength{\cftbeforefigskip}{2pt}
+\setlength{\cftbeforetabskip}{2pt}
+\setlength{\cftbeforeloftitleskip}{16pt}
+\setlength{\cftafterloftitleskip}{16pt}
+\setlength{\cftbeforelottitleskip}{16pt}
+\setlength{\cftafterlottitleskip}{16pt}
+\fancypagestyle{practicumbody}{%
+  \fancyhf{}
+  \fancyhead[L]{\small Stockroom}
+  \fancyhead[R]{\small\nouppercase{\leftmark}}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{.35pt}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{#1}}
+
 
 \newcommand{\ReportTitle}{\mbox{Stockroom:} A Web-Based Inventory Management System}
 \newcommand{\AuthorName}{Tanjil Binte Anwar}
@@ -28,31 +255,1365 @@ IUBAT---International University of Business Agriculture and Technology}
 \begin{document}
 \hypersetup{pageanchor=false}
 \newgeometry{left=1.10in,right=1.10in,top=1in,bottom=.92in}
-\input{front/title}
-\input{front/approval}
+% ===========================================================================
+% Title page
+% ===========================================================================
+\begin{titlepage}
+\centering
+\vspace*{25pt}
+{\fontsize{21}{27}\selectfont\bfseries
+  \parbox{.85\linewidth}{\centering \ReportTitle\par}\par}
+\vspace{34pt}
+{\large\bfseries \AuthorName\par}
+\vspace{5pt}
+Student ID \StudentID\par
+
+\vspace{32pt}
+\begin{spacing}{1.16}
+A practicum report submitted in partial fulfillment of the requirements\\
+for the degree of Bachelor of Computer Science and Engineering (BCSE).
+\end{spacing}
+
+\vspace{27pt}
+\includegraphics[height=43pt]{images/image1}\hspace{13pt}%
+\includegraphics[height=43pt]{images/image2}\par
+
+\vfill
+\begin{spacing}{1.16}
+\University
+\end{spacing}
+\vspace{13pt}
+{\bfseries \Semester\par}
+\SubmissionDate\par
+\vspace*{14pt}
+\end{titlepage}
+
+% ===========================================================================
+% Approval
+% ===========================================================================
+\begin{titlepage}
+\centering
+\vspace*{17pt}
+{\fontsize{16}{20}\selectfont\bfseries Practicum Approval\par}
+\vspace{13pt}
+{\fontsize{16}{21}\selectfont
+  \parbox{.87\linewidth}{\centering \ReportTitle\par}\par}
+\vspace{11pt}
+\textbf{\AuthorName}\quad Student ID \StudentID\par
+
+\vspace{11pt}
+\parbox{.82\linewidth}{\centering
+  Submitted in partial fulfillment of the requirements for the degree of
+  Bachelor of Computer Science and Engineering (BCSE), \Semester.}\par
+
+\vspace{13pt}
+\approvalsignature{Prof. Dr. Utpal Kanti Das}{Dean and Chair}
+\approvalsignature{Shahinur Alam}{Co-supervisor, Coordinator and Assistant Professor}
+\approvalsignature{\SupervisorName}{Practicum Supervisor and \SupervisorDesignation}
+
+\vfill
+\begin{spacing}{1.16}
+\University
+\end{spacing}
+\vspace*{12pt}
+\end{titlepage}
+
 \restoregeometry
 \hypersetup{pageanchor=true}
 \pagenumbering{roman}\setcounter{page}{3}
-\input{front/letter}
-\input{front/certificate}
-\input{front/declaration}
-\input{front/supervisor}
-\input{front/abstract}
-\input{front/acknowledgments}
+% ===========================================================================
+% Letter of transmittal
+% ===========================================================================
+\frontsection{Letter of Transmittal}
+\begin{frontprose}
+\begin{spacing}{1.10}
+\SubmissionDate\\[8pt]
+The Chair\\
+Practicum Defense Committee\\
+Department of Computer Science and Engineering\\
+IUBAT School of Computer Science and Engineering\\
+International University of Business Agriculture and Technology\\
+4 Embankment Drive Road, Sector 10, Uttara Model Town\\
+Dhaka 1230, Bangladesh
+\end{spacing}
+
+\textbf{Submission of the \Semester{} practicum report}
+
+Dear Chair and Members of the Committee,
+
+I submit my practicum report, \emph{\ReportTitle}, in partial fulfillment of the requirements for the Bachelor of Computer Science and Engineering degree. The report covers my placement as an \PlacementRole{} in the \PlacementDepartment{} at \HostOrganization{} from \PlacementPeriod.
+
+I contributed to the backend services and database records that support products, stock balances, and inventory transactions. The report follows one product through receiving, reservation, issue, return, and counting. That walkthrough connects the requirements and design to the results I reviewed during verification.
+
+The placement gave me the opportunity to apply coursework in database design, software engineering, and testing to a shared project. I submit the report for the committee's review and evaluation.
+
+Yours sincerely,
+\frontsignature{\AuthorName}{Student ID \StudentID}{\SubmissionDate}
+\end{frontprose}
+
+% ===========================================================================
+% Organization's certificate
+% ===========================================================================
+\frontsection{Organization's Certificate}
+\begin{frontprose}
+\textbf{Placement verification for \AuthorName{}}
+
+This certificate records the practicum placement of \AuthorName{} (Student ID \StudentID), a Bachelor of Computer Science and Engineering student at the International University of Business Agriculture and Technology. The placement was in the \PlacementDepartment{} of \HostOrganization{}, in the role of \PlacementRole{}, from \PlacementPeriod.
+
+During the placement, the student contributed to the Stockroom inventory management project. The assignment included reviewing the inventory workflow, developing and integrating backend operations, and checking product and stock records with sample transactions.
+
+\frontsignature{Authorized representative of \HostOrganization{}}{Name and designation\enspace\rule{124pt}{.45pt}}{}
+\vspace{18pt}
+Organization seal
+\end{frontprose}
+
+% ===========================================================================
+% Student's declaration
+% ===========================================================================
+\frontsection{Student's Declaration}
+\begin{frontprose}
+I, \AuthorName{} (Student ID \StudentID), submit this report, \emph{\ReportTitle}, as part of the requirements for the Bachelor of Computer Science and Engineering degree at the International University of Business Agriculture and Technology.
+
+I prepared the report from my placement in the \PlacementDepartment{} of \HostOrganization{} and the work I carried out on Stockroom. My contributions included backend development, database and inventory records, workflow integration, and functional checks. The report identifies where I describe my own contribution and where I discuss the team's implementation.
+
+I acknowledge the repository, project documentation, and other sources used to prepare the report. The demonstration records and screen captures in the report were generated for the documented walkthrough.
+
+\frontsignature{\AuthorName}{Student ID \StudentID}{\SubmissionDate}
+\end{frontprose}
+
+% ===========================================================================
+% Supervisor's certification
+% ===========================================================================
+\frontsection{Supervisor's Certification}
+\begin{frontprose}
+I certify that \AuthorName{} (Student ID \StudentID) prepared the practicum report titled \emph{\ReportTitle} under my academic supervision for \Semester. It is submitted to the Department of Computer Science and Engineering at the International University of Business Agriculture and Technology in partial fulfillment of the requirements for the Bachelor of Computer Science and Engineering degree.
+
+The report documents the student's placement as an \PlacementRole{} in the \PlacementDepartment{} at \HostOrganization{} from \PlacementPeriod. It describes the student's contribution to backend services, product and stock records, and inventory transaction processing. The walkthrough and verification evidence show how the student applied software engineering and database concepts to the project.
+
+I recommend the report to the Practicum Defense Committee for evaluation.
+
+\frontsignature{\SupervisorName}{\SupervisorDesignation{} and Practicum Supervisor}{}
+\University
+\end{frontprose}
+
+% ===========================================================================
+% Abstract
+% ===========================================================================
+\frontsection{Abstract}
+\begin{frontprose}
+An inventory system must distinguish goods physically in stock from units reserved for a sale. When these quantities are treated as interchangeable, staff can promise stock that is already committed or struggle to trace a discrepancy to its source. This practicum report presents Stockroom, a web-based inventory management system for a single location, and describes my contribution as an \PlacementRole{} at \HostOrganization.
+
+Stockroom was developed using JavaScript, React, Node.js, Express, and MongoDB. I contributed to backend APIs, database records, product management, and inventory transaction processing. My work included reviewing source documents and validation rules, integrating them with the project team, and checking the results with sample transactions. Stockroom records physical changes in a movement ledger and links each movement to the document that produced it.
+
+A controlled walkthrough followed one product from a purchase order and partial receipt through a sales reservation, issue, usable return, and final stock count. Six units entered stock, four were issued, and one usable unit was returned. The final count was three units, and reconciliation reported no quantity, reservation, or value differences. The documented project verification recorded 77 automated test executions across backend, frontend, browser, and MongoDB acceptance suites.
+
+The walkthrough demonstrates how staff can explain a stock balance from the source documents and movement history. For my practicum, the work reinforced the importance of checking both the staff-facing result and the records that each inventory action leaves behind.
+
+\textbf{Keywords}\enspace Inventory management, stock reservation, transaction traceability, MERN, practicum.
+\end{frontprose}
+
+% ===========================================================================
+% Acknowledgments
+% ===========================================================================
+\frontsection{Acknowledgments}
+\begin{frontprose}
+I thank my practicum supervisor, \SupervisorName, \SupervisorDesignation{} in the Department of Computer Science and Engineering at IUBAT, for the academic guidance that helped me relate my placement work to the requirements of the practicum and present it in this report.
+
+I am grateful to Prof. Dr. Utpal Kanti Das, Dean and Chair, and to Shahinur Alam, Practicum Coordinator and Assistant Professor, for their leadership and coordination of the practicum. The Department of Computer Science and Engineering gave me the opportunity to apply what I had learned about software development, databases, and testing in a working project.
+
+I also thank \HostOrganization{} for the placement and the IT Department and Stockroom team for working with me on integration and verification. Discussing sample transactions with the team helped me see how the interface, business rules, and stored records must agree for staff to trust a stock balance.
+\end{frontprose}
+
 \reportlist[\contentsspacing]{Table of Contents}{\phantomsection\addcontentsline{toc}{chapter}{Table of Contents}\tableofcontents}
 \reportlist{List of Figures}{\phantomsection\addcontentsline{toc}{chapter}{List of Figures}\listoffigures}
 \reportlist{List of Tables}{\phantomsection\addcontentsline{toc}{chapter}{List of Tables}\listoftables}
 \clearpage\pagenumbering{arabic}\pagestyle{practicumbody}
-\input{chapters/01-introduction}
-\input{chapters/02-overview}
-\input{chapters/03-requirements}
-\input{chapters/04-analysis}
-\input{chapters/05-management}
-\input{chapters/06-planning}
-\input{chapters/07-design}
-\input{chapters/08-testing}
-\input{chapters/09-ethics}
-\input{chapters/10-conclusion}
-\input{chapters/references}
-\input{chapters/plagiarism}
+% ===========================================================================
+% Introduction
+% ===========================================================================
+\chapter{Introduction}
+\label{ch:introduction}
+
+I completed my practicum as an \PlacementRole{} in the \PlacementDepartment{} at \HostOrganization{} from \PlacementPeriod. I worked on Stockroom, a web-based system that helps staff receive, reserve, issue, return, and count inventory at a single location. I contributed to product records, the backend API, the database structure, and the handling of stock transactions. I worked with the team on integration and used sample data to check the results.
+
+\section{Background of the Study}
+
+The same stock item can have different quantities that are all correct. An order for ten units represents a purchase commitment. A delivery of seven may add only six usable units if one is rejected. After a clerk reserves four of the six, two are available for another sale even though all six are still physically present. Staff can work from the wrong figure if a system treats every event as an update to one quantity.
+
+Stockroom represents these events as documents. A purchase order records the commitment, a goods receipt records what arrived, and a sale records the reservation or issue. A movement records a physical stock change and identifies the document that caused it \cite{stockroom}. That connection is central to my work. When a displayed quantity looked wrong, the problem could be a bad source document, a missed validation rule, or a database change that did not complete as intended.
+
+The project covers a small, single-location operation with whole-unit stock and staff-recorded payments. It includes purchasing, sales, returns, counts, and reconciliation, which compares stored balances with their recorded history. A storage box, \texttt{PRAC-001}, provides a running example. Its records were generated in the demonstration environment for this report.
+
+The decisions above can be seen in everyday staff work. A manager who sees an open order needs to know whether part of it has already arrived. A clerk looking at a shelf quantity needs to know whether some of it is committed to another order. A person investigating a missing item needs a record of why it was moved and when. If these questions are answered from different sources, the people involved may be looking at facts from different points in time. Stockroom brings the staff actions and their recorded results into a common workspace while still showing which state the quantity describes.
+
+The report follows the storage box from zero stock through purchase, partial receipt, reservation, issue, return, and a matching count. The same sequence links the staff requirements in Chapter~\ref{ch:requirements} to the records and interfaces in Chapter~\ref{ch:design}.
+
+\section{Source of the Report}
+
+This report was prepared for the Bachelor of Computer Science and Engineering practicum at IUBAT. My account provides the basis for the placement role, responsibilities, activities, and reflection. The Stockroom repository and verification record establish the system's implemented scope and the behavior that was tested \cite{stockroom,verification}. The running example comes from a separate recorded demonstration walkthrough. Planning costs and effort are estimates. The host's publicly described services provide context for Chapter~\ref{ch:placement} \cite{astech}.
+
+\section{Methodology}
+
+I approached the placement through process review, development, integration, and verification. I studied how staff used inventory information and used that work to identify which changes required a document, what the system needed to validate, and how staff should see the result. The report draws on the following primary and secondary sources.
+
+For each staff action, I identified the form input, the validation the API performs, and the records available after posting. The report demonstration uses a single SKU and linked document numbers so the figures and the results can be compared directly. The automated verification records the outcomes of concurrent requests, retries, and interrupted writes.
+
+\subsection{Primary Sources}
+
+\begin{itemize}
+  \item My review of inventory tasks and requirements at the start of the placement.
+  \item My work on the backend API, product records, data structure, stock tracking, and inventory transactions.
+  \item Integration and functional checks carried out with the team using sample records.
+  \item The executed HTTP demonstration for this report, including the product balances and interface captures explained in Chapter~\ref{ch:testing}.
+\end{itemize}
+
+\subsection{Secondary Sources}
+
+I used the project repository and verification notes to check how the completed system behaves \cite{stockroom,verification}. Technical references explain the use of database transactions, the web framework, testing, and function point estimation in the relevant chapters. The host description and address in Chapter~\ref{ch:placement} use the organization's published account \cite{astech}.
+
+\Needspace{10\baselineskip}
+\section{Objectives}
+
+The main objective concerns the accuracy and traceability of stock. The specific objectives explain how requirements, backend contribution, integration and verification support that goal. Keeping them separate gives the conclusion something concrete to evaluate: whether the system can explain a quantity through the documents and checks described in the intervening chapters.
+
+\subsection{Broad Objective}
+
+To contribute to a web-based inventory system in which staff can trace changes in stock to their source documents and verify that physical, reserved, and available quantities remain consistent.
+
+\subsection{Specific Objectives}
+
+\begin{enumerate}
+  \item \textbf{O1.} Identify staff needs and define verifiable requirements for catalogue, purchasing, sales, returns, stock counts, and reconciliation.
+  \item \textbf{O2.} Contribute to backend services and database records that preserve product balances, links between documents, and movement history.
+  \item \textbf{O3.} Integrate and check the principal staff workflows with the team, including permission, validation, retry, and stock-consistency behavior.
+  \item \textbf{O4.} Document an end-to-end demonstration, the limits of the verification, and what a pilot would have to establish.
+\end{enumerate}
+
+\Needspace{7\baselineskip}
+\section{Process Model}
+
+The placement work developed iteratively. A workflow could be reviewed and checked before every feature was ready. For example, receiving could be exercised once products, a supplier, and a purchase order were available. Issuing a sale then added a different set of checks for reservations, an invoice, and the remaining stock. I could take observations from one workflow into the next development and testing cycle.
+
+\begin{figuregroup}
+\fixeddiagramfigure[.41]{iterative-development}{Iterative development process used for the practicum}{fig:iteration}
+
+Figure~\ref{fig:iteration} shows the development cycle I used during the practicum. Figure~\ref{fig:stock-check} illustrates its application to a question from my backend work. What should staff see after a sale is confirmed and the units have yet to leave stock? I started from the staff task, checked the rule that reserves available units at confirmation, and then compared the recorded hold with the available quantity. If the figures disagreed, I could retrace the calculation and repeat the check with the same input.
+
+\fixeddiagramfigure[.38]{case-journey}{Applying the practicum development cycle to a stock accuracy check}{fig:stock-check}
+\end{figuregroup}
+
+\clearpage
+\section{Feasibility Study}
+
+The feasibility assessment examined the technical requirements for running Stockroom, the expected costs of operating it, and the procedures staff would need for receiving, sales, and stock review.
+
+\subsection{Technical Feasibility}
+
+The application uses a JavaScript stack with React, Node.js, Express, and MongoDB. The demonstration profile can run locally with generated records. The persistent profile requires a MongoDB replica set and a prepared database. The project verification includes isolated replica-set runs, so the team could check both ordinary browser behavior and the database transaction path \cite{verification}.
+
+\subsection{Economic Feasibility}
+
+The project used open-source components and existing development equipment. An operational installation requires hosting, backups, preparation of opening records, and staff support. Chapter~\ref{ch:planning} estimates these costs for a pilot using stated allowances.
+
+\subsection{Operational Feasibility}
+
+Staff can use familiar tasks such as receiving a delivery, reserving a sale, or reviewing a count. To adopt the system, an organization would need reliable opening stock, named staff accounts, clear authority to post adjustments, and a recovery procedure. A pilot could check whether the people carrying out those duties understand the difference between a draft, a reservation, and a posted movement.
+
+\section{Structure of the Report}
+
+Chapter~\ref{ch:placement} describes the host and my assignment. Chapters~\ref{ch:requirements} and \ref{ch:analysis} explain staff needs and workflow decisions. Chapters~\ref{ch:management} and \ref{ch:planning} cover risks and the planning estimate. Chapter~\ref{ch:design} presents data flows, database design, and the interface. Chapter~\ref{ch:testing} presents verification and demonstration evidence. Chapters~\ref{ch:ethics} and \ref{ch:conclusion} discuss responsible operation, the project outcome, and what I learned.
+
+% ===========================================================================
+% Organizational Overview
+% ===========================================================================
+\chapter{Organizational Overview}
+\label{ch:placement}
+
+My practicum took place in the IT Department at \HostOrganization{}. The organization's published description introduces its services, and my placement account explains how those services relate to my contribution to Stockroom.
+
+\section{Organization Vision}
+
+The public material for \HostOrganization{} describes an emphasis on developing web solutions and helping learners build practical technical experience. It presents project work and guidance as a way to connect academic study with professional software development \cite{astech}.
+
+\section{Organization Mission}
+
+The organization describes its work in terms of web development for businesses and technical learning through guided projects. Its public material identifies WordPress and MERN development as training areas \cite{astech}. My placement combined learning about an existing technical stack with contributing to a working inventory project.
+
+\section{Organization Services}
+
+The organization provides web development for business, portfolio, and e-commerce uses, alongside technical training and internships \cite{astech}. During my IT placement, I reviewed inventory workflows, worked with application records, and integrated backend features with the staff interface.
+
+For this assignment the useful connection between service and practice was the ability to reason about an application already being developed, work within an existing module structure, and review changes with a team. A practical inventory question often involved both software development and the sort of investigation performed in IT support. For example, explaining an unexpected balance required looking for the request that changed it, understanding the business rule and checking the records exposed in the workspace.
+
+\Needspace{.47\textheight}
+\section{Organizational Structure}
+
+At \HostOrganization{}, the Managing Director oversees the organization through the departmental heads. The functional areas include Production, Quality Control, HR and Administration, Finance, and IT/Software Development. Figure~\ref{fig:org} presents the simplified hierarchy, showing three departments and the staff level within each branch.
+
+\fixeddiagramfigure[.46]{organization-structure}{Organizational structure of \HostOrganization{}}{fig:org}
+
+My placement as an \PlacementRole{} was within IT/Software Development. This team develops, tests, and maintains software that supports the work of other departments. On Stockroom, I contributed to the backend services and database operations that staff use to record inventory changes and check stock balances.
+
+\section{My Working Position in the Organization}
+
+I served as an \PlacementRole{} from \PlacementPeriod. I started by studying the inventory workflow and technology. I then contributed to backend and database work involving product records, APIs, stock tracking, and changes to inventory. When integrating the work with team members, I helped investigate whether an unexpected value came from the browser's input, a business rule, or the saved record.
+
+\begin{table}[htbp]
+\centering
+\caption{Practicum responsibilities and evidence in this report}
+\label{tab:practicum-role}
+\begin{tabular}{@{}P{.23\linewidth}P{.34\linewidth}P{.34\linewidth}@{}}
+\toprule
+Stage & My contribution & Evidence in the report\\\midrule
+Initial review & Studied tasks, requirements and architecture. & Staff needs and acceptance conditions in Chapter~\ref{ch:requirements}.\\
+Development & Contributed to APIs, product/stock records and transaction handling. & Workflow and record decisions in Chapters~\ref{ch:analysis} and \ref{ch:design}.\\
+Team integration & Reviewed the interface and API boundary, helped integrate business rules, and investigated faults. & Handoffs and interface figures in Chapters~\ref{ch:analysis} and \ref{ch:design}.\\
+Verification & Used sample stock data and considered feedback when available. & Placement practice, demo results, and automated verification in Chapter~\ref{ch:testing}.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The report describes the whole system so my work can be understood in context. For example, the team interface displays a receipt and its source order. My focus was whether the operation stored the right quantities and whether the resulting records could explain the displayed balance.
+
+I began by identifying the terms and stock rules shared by the main workflows. I then worked on the APIs and data operations behind product and stock records. During integration, I compared expected results with sample transactions alongside the team. In some cases, checking the interface exposed an assumption in the API or data model that we resolved before verifying the next operation.
+
+\section{Address of the Organization}
+
+\noindent\HostOrganization{}\\
+1361 Banasree, Staff Quarter, Demra Road, Dhaka, Bangladesh \cite{astech}.\\
+Website \url{https://astechnology.tech/}.
+
+% ===========================================================================
+% Requirements Engineering
+% ===========================================================================
+\chapter{Requirements Engineering}
+\label{ch:requirements}
+
+Inventory staff need to distinguish quantities ordered, accepted into stock, and reserved for sale. This chapter defines the staff responsibilities, validation rules, and observable outcomes that Stockroom must support.
+
+\section{Requirement Analysis}
+
+I reviewed stock tasks in the order staff perform them and looked at the records each task needs. The question \emph{How many boxes can I sell?} led to two requirements. Staff need to see availability, and a new sale must check current availability at the point of issue. The following requirements relate staff needs to the implemented Stockroom scope \cite{stockroom}. The acceptance conditions are used in Chapter~\ref{ch:testing}.
+
+I used an inventory action to reason about what must still be true after it succeeds. Receiving six units is valid only when the product is on the source order and at least six units remain. Reserving four of those units changes availability and leaves the physical balance at six. Separating those results gave the backend and interface a common point of comparison during integration.
+
+\subsection{User Requirements}
+
+A clerk needs a usable view of availability when dealing with a sale. The manager needs the reasons and values behind a transaction, and the administrator needs to know who can perform it. Table~\ref{tab:role-needs} summarizes those needs. The distinctions affect which documents the interface offers, which requests the API accepts, and which information it returns.
+
+\begin{table}[htbp]
+\centering
+\caption{Staff roles and representative responsibilities}
+\label{tab:role-needs}
+\begin{tabular}{@{}P{.19\linewidth}P{.34\linewidth}P{.38\linewidth}@{}}
+\toprule
+Role & Routine work & Information or approval needed\\\midrule
+Clerk & Inspect products and availability, maintain customers, prepare and issue own sales, and record permitted incoming payments. & See eligible records and outcomes without exposing managerial cost or valuation data.\\
+Manager & Maintain products and suppliers, receive deliveries, review returns and counts, and run management reports. & Review source documents, approve stock changes, and investigate differences.\\
+Administrator & Manage staff and business settings, preview and commit approved imports. & Control access, resolve setup issues, and use the broader staff and manager functions.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\reporttopic{Staff access and business settings.} Staff need a named account and a way to sign in and out. Administrators need to update business settings, manage who can use each feature, and review proposed imports before submission.
+
+\reporttopic{Catalogue and parties.} Staff need to identify the correct product by SKU and describe its unit. Managers need to maintain categories and suppliers. A clerk needs customer details when preparing a sale. Customer and supplier identities link to documents as business records.
+
+\reporttopic{Purchase orders and receiving.} Managers need to know what was ordered, what arrived, what was rejected, and what remains outstanding. C2--C3 provides a concrete check: six usable units enter stock and four remain outstanding on the purchase.
+
+\reporttopic{Sales and invoices.} Clerks need to see what can be sold, reserve quantities for eligible work, issue sales, and print an invoice. C4 separates physical stock of six from availability of two. C5 produces the source record for the physical issue.
+
+\reporttopic{Returns and settlement.} Managers need to find the original line, determine the quantity eligible for return, and record whether it can be restocked. Payment and refund records need to reflect money actually received or paid.
+
+\reporttopic{Counting, oversight, and reporting.} Managers need to count actual usable units, review discrepancies against recent movements, and consult reports. At C7, the recorded count agrees with the movement ledger, so posting creates no new stock movement.
+
+\subsection{System Requirements}
+
+\begin{itemize}
+  \item The React interface shall submit requests through the Express API. The API shall validate input, check staff permission, and return a stock or document outcome the interface can present.
+  \item Products shall have a unique SKU and a whole-unit base quantity. The system shall store physical quantity and reserved quantity, and calculate available quantity as their difference.
+  \item Each movement shall identify its product, source document, and line. Issued invoices shall retain their original descriptions and amounts.
+  \item The demo shall use generated temporary records. Persistent operation shall require a configured MongoDB replica set, database initialization and appropriate credentials and backups.
+  \item The system shall validate business imports and supported images. Reports and exports shall apply the same data permissions as the corresponding workspace views.
+\end{itemize}
+
+The demo and persistent profiles exercise related but different parts of the same contract. Temporary records help a reviewer follow the staff workflow. The database profile is required to test what happens when a write fails, when another transaction acts on the same product, or after a restart. The acceptance conditions account for both what a person sees and what the application stores.
+
+\subsection{Functional Requirements}
+
+\begin{longtable}{@{}P{.09\linewidth}P{.22\linewidth}P{.61\linewidth}@{}}
+\caption{Functional requirements and acceptance conditions}\label{tab:functional}\\
+\toprule
+ID & Capability & Acceptance condition\\\midrule
+\endfirsthead
+\toprule ID & Capability & Acceptance condition\\\midrule\endhead
+\bottomrule\endlastfoot
+FR01 & Staff access & Valid staff can sign in, refresh and sign out. Protected requests check session and authorization.\\
+FR02 & Product catalogue & Permitted staff can maintain products and categories. An edit to the catalogue cannot overwrite the stock ledger.\\
+FR03 & Parties & Staff maintain suppliers or customers within role limits. Documents retain the party reference and relevant historical details.\\
+FR04 & Purchase commitment & A manager can confirm an order and close eligible outstanding commitments with a reason. Confirmation creates no physical movement.\\
+FR05 & Goods receipt & Posting against a valid order updates stock for accepted units and rejects a quantity above the outstanding commitment.\\
+FR06 & Sale and invoice & Eligible staff can draft, reserve, cancel before issue, or issue a sale as allowed. Issue creates the movement and an invoice snapshot.\\
+FR07 & Returns & The source line and remaining quantity are checked. A usable customer return adds stock. A discard creates no usable-stock movement.\\
+FR08 & Counts and corrections & Posting checks the captured stock revision. A discrepancy can post a linked correction. A matching count creates no additional movement.\\
+FR09 & Settlements & Record permitted payments and refunds separately from amounts due and credits. Reject settlements above the eligible amount.\\
+FR10 & History and reporting & Staff can inspect authorized records. Managers can review valuation, reconciliation, and supported reports and exports.\\
+FR11 & Settings and imports & Administrators manage staff and settings. Preview validates import rows and the commit rechecks them.\\
+FR12 & Backup and restore & An authorized operator can export persistent records and restore a checked backup into an empty target.\\
+\end{longtable}
+
+\subsection{Non-Functional Requirements}
+
+A feature may return the expected immediate result while failing a quality requirement. For example, an issue can create a correct invoice the first time and still create a second movement on replay. Table~\ref{tab:nonfunctional} identifies what would demonstrate integrity, authorization, operability and recovery. It gives each condition a purpose in the overall system.
+
+\begin{longtable}{@{}P{.11\linewidth}P{.22\linewidth}P{.59\linewidth}@{}}
+\caption{Quality requirements and how they are evaluated}\label{tab:nonfunctional}\\
+\toprule ID & Quality & Evaluation condition\\\midrule\endfirsthead
+\toprule ID & Quality & Evaluation condition\\\midrule\endhead
+\bottomrule\endlastfoot
+NFR01 & Integrity & Verification covers rollback after a write failure, conflicting quantities, and repeated requests.\\
+NFR02 & Authorization & Role tests exercise protected operations and confirm that restricted costs are withheld from clerk data.\\
+NFR03 & Traceability & A movement can be followed to its source. Reconciliation checks balances, value, and reservations against underlying records.\\
+NFR04 & Operability & Browser tests exercise supported desktop and mobile layouts and check feedback after failed actions.\\
+NFR05 & Recoverability & Restore checks validate inventory and relationships. Records and images can be read. Restored sessions are revoked.\\
+NFR06 & Maintainability & Module checks and regression suites can be run locally. Business services are separated from HTTP and storage adapters.\\
+\end{longtable}
+
+\Needspace{.91\textheight}
+\section{Use Case Diagram of the System}
+
+\begin{figuregroup}
+Figures~\ref{fig:use-cases}--\ref{fig:use-cases-admin} show what staff can do in Stockroom. Solid lines link actors to their goals. An \emph{include} arrow identifies a required action or check, and an \emph{extend} arrow identifies behavior used under a stated condition. Figure~\ref{fig:use-cases} covers access and sales. Clerks handle their own eligible sales.
+\fixeddiagramfigure[.72]{use-cases}{Staff access, customer records, and sales use cases}{fig:use-cases}
+\end{figuregroup}
+
+\begin{figuregroup}
+Figure~\ref{fig:use-cases-purchasing} shows how managers maintain the catalogue, prepare a purchase order, receive goods against its outstanding quantity, and close the remaining commitment with a reason.
+\fixeddiagramfigure[.75]{use-cases-purchasing}{Manager use cases for catalogue, purchasing, and goods receipt}{fig:use-cases-purchasing}
+\end{figuregroup}
+
+\begin{figuregroup}
+Figure~\ref{fig:use-cases-control} shows the validation that governs returns, refunds, and counts. Staff check the original line for a return, the eligible amount for a refund, and the saved stock revision before posting a count.
+\fixeddiagramfigure[.75]{use-cases-control}{Manager use cases for returns, settlements, and stock oversight}{fig:use-cases-control}
+\end{figuregroup}
+
+\begin{figuregroup}
+Figure~\ref{fig:use-cases-admin} covers staff accounts, settings, and imports. Both catalogue and opening stock imports start with a preview. Committing opening stock also creates an inventory document and movements.
+\fixeddiagramfigure[.75]{use-cases-admin}{Administration use cases for staff, settings, and data imports}{fig:use-cases-admin}
+\end{figuregroup}
+
+The four cases below specify what initiates each central operation and what a reviewer can examine afterward. Chapter~\ref{ch:analysis} develops the paths. Chapter~\ref{ch:testing} reports the result from the case or the relevant test.
+
+\reporttopic{UC01. Receive goods against an order (FR04, FR05, NFR01).} A manager begins with a confirmed or partially received order and a delivery. The manager supplies accepted and rejected amounts, and a reason when the cost changes. The API rechecks the outstanding amount before posting. C3 records a posted receipt, six usable units and four outstanding. An attempt to accept five more is rejected and leaves the balance at six.
+
+\reporttopic{UC02. Reserve and issue a sale (FR06, NFR01, NFR03).} An eligible staff member saves a sales draft. Confirmation reserves units, and issue records the physical movement and invoice while clearing the reservation. Direct issue checks current availability before posting. An eligible cancellation releases an unissued hold. At C4 and C5 availability is two for different reasons. The physical and held amounts explain the difference.
+
+\reporttopic{UC03. Review and reconcile a count (FR08, FR10, NFR03).} A manager enters a count against a saved stock revision. A new movement or reservation can invalidate the snapshot and require a fresh count. A current discrepancy can generate an adjustment. At C7 the count matches three usable boxes. It posts without adding a movement, and reconciliation agrees with the existing history.
+
+\reporttopic{UC04. Return a usable unit (FR07, NFR03).} A manager selects the original sold line, gives the quantity and reason, and chooses restock or discard. The API checks the remaining eligible amount. Restock creates a movement and restores usable units. Discard records the return without adding usable stock. C6 takes the restock path. If money is later refunded, staff capture it through a settlement.
+
+% ===========================================================================
+% System Analysis
+% ===========================================================================
+\chapter{System Analysis}
+\label{ch:analysis}
+
+Chapter~\ref{ch:requirements} says what a clerk, manager, or administrator can ask the application to do. This chapter explains how those actions progress once they have started. The analysis follows a receipt, sale, return and count from the staff action to the recorded outcome. It then examines who owns each handoff and which entities retain the history. This order is useful because it introduces the rule before asking the reader to interpret the stored data.
+
+\section{Software Analysis Pattern}
+
+Stockroom separates recording a business event from changing the quantity of a product. A draft document describes what staff propose to do. An allowed transition changes the document state. A successful physical change records a movement, which remains linked to the affected product and the source line. The request is checked at the API, the feature service applies the business rule, and the storage adapter commits the related writes. In persistent operation, MongoDB provides the transaction boundary \cite{mongo}.
+
+C3--C6 illustrates why this structure matters. Receiving six accepted boxes yields six physically present. Reserving four leaves six physically present and two available. Issuing the four reduces the physical quantity to two and releases the reservation. Returning one usable box raises the physical quantity to three. At every step the relation is
+\[
+  \text{Available quantity} = \text{Physical quantity} - \text{Reserved quantity}.
+\]
+A reservation affects availability without becoming a movement. A source document provides the reason and history when a physical change does occur.
+
+The purchase and sale cases use the same general pattern with different sources. A posting service receives a proposed action against a document, checks the actor and the current business state, and returns either the saved result or a reason for refusal. In a receipt, the current order provides the limit. In a sale, physical stock and any reservation determine whether the issue is eligible. In a return, the issued line and earlier returns provide the limit. Working with the team taught me to make those checks part of the operation that changes the records. The posting service therefore reads the current product and document state when it validates the action.
+
+\section{Activity Diagrams}
+
+The diagrams below follow one staff workflow at a time. A filled dot starts the activity, a rounded rectangle marks an action, a diamond tests a condition, and a ringed dot ends the path. The arrows show the order of actions. A rejected path leaves stock unchanged unless the diagram shows a separately authorized operation.
+
+\subsection{Goods Receipt Workflow Activity Diagram}
+
+At C2 a manager confirms the purchase. C3 starts when goods arrive. The manager enters what was accepted and what was rejected. The API checks the source order, product and cumulative accepted quantity. A changed unit cost also requires an explanation. In the case, six accepted units enter stock and the order remains open for four. A later attempt to receive five more is rejected.
+
+\fixeddiagramfigure[.75]{receiving-activity}{Goods receipt and its rejection path}{fig:receipt-activity}
+
+Figure~\ref{fig:receipt-activity} separates order eligibility, the outstanding quantity, and an explained cost difference. Those decisions can fail for different reasons and should give the manager a useful response. An accepted receipt has two valid completion paths. It can complete the purchase, or leave an outstanding commitment for another delivery. In the example the order remains open. A rejected item can be included on the receipt as evidence of what arrived without being recorded as usable stock.
+
+\subsection{Sales Reservation and Issue Workflow Activity Diagram}
+
+Confirmation at C4 reserves stock. Issue at C5 validates the order and stock again, releases the reservation, and records the physical movement and invoice. Staff can also issue an eligible draft directly or cancel an unissued confirmed sale to release its hold.
+
+\fixeddiagramfigure{sales-activity}{Sales activity from a draft to reservation, issue, or cancellation}{fig:sales-activity}
+
+Figure~\ref{fig:sale-states} isolates the allowed state changes. A later return is linked to the issued document and preserves the original invoice.
+
+\fixeddiagramfigure{sales-states}{Sales order states and their stock effects}{fig:sale-states}
+
+The times at which the warehouse and sales desk act may differ. If they wait to dispatch, a confirmed reservation protects the units in the meantime. If they issue immediately, the service checks what is available without first requiring a separate visible confirmation. At C4 the held amount explains why a colleague can sell only two. At C5 the same availability is explained by a different physical balance, with no hold remaining. The invoice records the issued quantities and pricing used at that point.
+
+\subsection{Customer Return Workflow Activity Diagram}
+
+At C6 the manager selects the issued sale and the original line. The API checks what is still eligible to return and allocates the linked amounts. The return posts under either disposition. A restocked unit creates a positive movement using the applicable original issue cost. A discarding disposition leaves usable quantity unchanged. An actual refund belongs to a later settlement.
+
+\fixeddiagramfigure{returns-activity}{Customer return eligibility and disposition}{fig:returns-activity}
+
+The source-line link is needed because current product price and carrying value may differ from the earlier sale. Return eligibility and the applicable value come from that earlier issue and its previous returns. A discard and a restock each create a posted return. The usable balance differs between them. A supplier return also links to a prior line, in that case from the posted receipt, and involves stock leaving rather than coming back into inventory. Chapter~\ref{ch:design} shows how these alternatives are represented by the document kind and source fields.
+
+\subsection{Inventory Count Workflow Activity Diagram}
+
+The manager records an observed quantity against the stock revision captured when the count began. The API checks that revision on posting. Stock or reservation activity can invalidate it, leading to a new count. At C7 the snapshot remains current and three units are counted. A matching count posts without an extra movement. A valid discrepancy would record an adjustment.
+
+\fixeddiagramfigure{count-activity}{Stock count review and adjustment decision}{fig:count-activity}
+
+A snapshot makes a count reviewable. If another colleague changes the same product after the snapshot, the manager cannot know from the observed number alone what period it reflects. The revision guard makes that uncertainty explicit. With a fresh snapshot, the manager can either post a difference or record that the observed amount matches. The latter was the outcome in C7. It adds evidence of the review without duplicating the physical movement already recorded by the return.
+
+\subsection{User \& System Access Control}
+
+The API checks credentials at sign-in and checks the session and permission again for protected operations. The access activity shows a failed sign-in and a blocked protected action. Figure~\ref{fig:session-lifecycle} follows the resulting session through ordinary use, renewal, and termination. A clerk's active session can still lack permission to post the count in C7.
+
+\fixeddiagramfigure{access-activity}{Sign-in and protected actions}{fig:access-activity}
+
+\fixeddiagramfigure{session-lifecycle}{Staff session lifecycle, renewal, and logout}{fig:session-lifecycle}
+
+\reporttopic{Recording a payment or refund.} An invoice answers what was issued. A settlement answers what money actually moved. Figure~\ref{fig:settlement-activity} shows why the request must identify an eligible source, direction, method and amount. The current unpaid or refundable balance is part of validation. The staff role determines which direction may be posted. A credit affects obligations and can exist before an actual refund is entered.
+
+\fixeddiagramfigure{settlement-activity}{Settlement eligibility, posting and balance review}{fig:settlement-activity}
+
+\reporttopic{Reviewing and committing an import.} Figure~\ref{fig:import-activity} illustrates another distinction between a preparatory action and a durable result. Preview reports what the application can accept from the CSV. A later commit rechecks the data because the catalogue or opening balance may have changed after the preview. A catalogue import changes product information. Opening stock is posted as an inventory operation so its quantity still has a source in the ledger.
+
+\fixeddiagramfigure{import-activity}{Administrator preview and commit workflow for CSV imports}{fig:import-activity}
+
+\section{Swim-lane Diagrams}
+
+The lanes identify who performs each step. Staff provide a reason or business decision through the screen. The API owns validation and the decision to post. The database supplies the current records and persists the outcome. Where a handoff crosses a lane, the arrow points to the next responsible participant.
+
+The movement of an arrow between lanes marks a handoff. For example, a manager declares how many units were accepted, the API decides whether the order and quantity permit a post, and the storage operation makes the resulting records durable. The staff member reviews the response rather than assuming that entering the quantity completed the change. In a sale these responsibilities repeat when the order is issued. The first handoff reserves stock. The later one creates the physical change and invoice.
+
+\subsection{Sales Reservation and Issue Swim-lane Diagram}
+
+\begin{figuregroup}
+Staff confirm the draft and review the available quantity. At C5 the API checks the current sale, records the stock movement and invoice, and clears the reservation within one transaction. The interface displays the invoice when posting succeeds.
+\fixeddiagramfigure[.67]{sales-swimlane}{Staff, API, and storage responsibilities in sales confirmation and issue}{fig:sales-swimlane}
+
+The saved sale state and product position determine whether the API accepts issue. Staff can compare the reservation shown before posting with the released hold and issued invoice shown after posting.
+\end{figuregroup}
+
+\subsection{Goods Receipt Workflow Swim-lane Diagram}
+
+\begin{figuregroup}
+The manager supplies the receipt quantities. The API reads the current order progress and product status, then compares the proposed accepted quantity with the amount still outstanding. At C3 the posting saves the receipt, movement, order progress, and updated balance together.
+\fixeddiagramfigure[.67]{receipt-swimlane}{Goods receipt responsibilities and review outcomes}{fig:receipt-swimlane}
+
+The manager can inspect the receipt and the still-open order after posting. A rejected request leaves the accepted quantity unchanged and provides a reason staff can act on.
+\end{figuregroup}
+
+\subsection{Customer Return Workflow (Swim-lane)}
+
+The manager provides the source sale line and decides whether the returned item is usable. The API reads the eligible quantity and previous posted returns, then calculates the original value to carry over. The database records a return and, for restock, a movement. Staff can review the credit without assuming that any cash refund has been paid.
+
+\fixeddiagramfigure{return-swimlane}{Customer return responsibilities and posting records}{fig:return-swimlane}
+
+\reporttopic{Count and reconciliation handoff.} A count starts with a stored position and proceeds through a staff review. Figure~\ref{fig:count-swimlane} shows where the API compares the revision, when a discrepancy can become a movement, and how the manager checks the resulting position. This lane complements the activity view. The timing of the handoff is important because the manager's count can become stale while other staff continue processing sales or receipts.
+
+\fixeddiagramfigure{count-swimlane}{Manager, API and database responsibilities for count and reconciliation}{fig:count-swimlane}
+
+\reporttopic{Posting, repeated requests, and rollback.} Figure~\ref{fig:posting-swimlane} shows the shared posting logic. When an eligible request is repeated with matching details, the API returns the saved result. A key reused with changed details produces a conflict. A failed transaction leaves no partial posting. Chapter~\ref{ch:testing} checks replay at C3 and rollback in persistent storage.
+
+\fixeddiagramfigure{posting-swimlane}{Shared posting responsibilities and retry outcomes}{fig:posting-swimlane}
+
+\section{Class Diagram}
+
+Figure~\ref{fig:domain-model} brings together the objects introduced in the workflows. Its centre is the inventory document and its lines. Each line names the affected product and carries the quantity and value used for posting. It can give rise to a movement when the operation changes physical stock. A party can be reused across documents, and a product can be reused across purchasing, sales, returns, and counts. The invoice created on issue retains the original business details and line values for later review.
+
+\landscapediagram{domain-model}{Stockroom class model for inventory, transactions and operational support}{fig:domain-model}
+
+The upper row shows how purchase orders, receipts, sales, returns, counts, and settlements specialize the same document concept. A receipt uses the outstanding commitment on its source order. A return checks the original line and quantity. A count uses the saved stock revision, and a settlement validates an eligible amount against its source. The shared document fields make common tasks such as recording state and checking a revision possible, while the six kinds make their different decisions visible.
+
+The lower part shows how posting depends on current staff access and supporting records. A staff account can have multiple sessions. When staff repeat a matching request, a stored result allows the posting service to retrieve the outcome. The service can also allocate a document number and record an audit entry. Reconciliation reads movement history after posting so managers can check the stock balances they see in the workspace.
+
+The class diagram models responsibilities that JavaScript service functions implement. Chapter~\ref{ch:design} shows how MongoDB stores the corresponding references and embedded records.
+
+Working through these models helped me frame my backend contribution. I checked input format before processing and consulted current records to determine whether an order, count, or return was eligible. The diagrams make that boundary visible to other team members and provide a route from a screen problem to the part of the implementation that can explain it.
+
+% ===========================================================================
+% Project Management
+% ===========================================================================
+\chapter{Project Management}
+\label{ch:management}
+
+During verification I needed to consider the outcomes a staff member might see after a timeout, a competing sale, or a failed write. This chapter records a retrospective risk assessment of Stockroom and proposes controls and follow-up responsibilities.
+
+The register covers three inventory failure modes. A balance can become stale during concurrent work, a lost reply can prompt a duplicate posting, and a restored database can contain inconsistent stock and movements. Configuration, authorization, and handover also affect the controls selected for the project.
+
+\section{Risk Identification}
+
+\begin{longtable}{@{}P{.11\linewidth}P{.27\linewidth}P{.53\linewidth}@{}}
+\caption{Risk identification}\label{tab:risk-id}\\
+\toprule ID & Risk & Effect on the project or staff work\\\midrule\endfirsthead
+\toprule ID & Risk & Effect on the project or staff work\\\midrule\endhead
+\bottomrule\endlastfoot
+R01 & Conflicting stock updates & Sales may claim the same last unit, or competing receipts may exceed an order.\\
+R02 & Duplicate posting & A retry or double submission may write a movement or invoice twice.\\
+R03 & Incorrect permissions & Staff may receive restricted values or attempt a manager-only change.\\
+R04 & Stale counts or drafts & A count may use a position that changed after the review began.\\
+R05 & Persistent setup failure & An incomplete database configuration can prevent transactional workflow or recovery checks.\\
+R06 & Invalid source or import data & Product records and inventory documents may refer to ineligible values or links.\\
+R07 & Scope growth & Additional locations or payment integration may delay verification of central workflows.\\
+R08 & Unusable backup & Recovery may restore inconsistent balances, missing media, or broken references.\\
+\end{longtable}
+
+\section{Risk Analysis}
+
+I used a qualitative likelihood and impact scale, from 1 for low to 3 for high. The product of likelihood and impact ranks the risks for planning. R01 receives the highest score because it directly affects the stock accuracy objective. R02, R03, R04 and R08 have significant consequences and can be checked with representative cases.
+
+\begin{table}[htbp]
+\centering
+\caption{Risk analysis and response priority}
+\label{tab:risk-score}
+\begin{tabular}{@{}lccclP{.43\linewidth}@{}}
+\toprule ID & L & I & Score & Rating & Assessment basis\\\midrule
+R01 & 3 & 3 & 9 & High & Staff may act on the same SKU at the same time.\\
+R02 & 2 & 3 & 6 & High & A successful response may be delayed or lost.\\
+R03 & 2 & 3 & 6 & High & The workspace has different capabilities by role.\\
+R04 & 3 & 2 & 6 & High & Stock can change while the count is reviewed.\\
+R05 & 2 & 3 & 6 & High & Database verification requires correct setup.\\
+R06 & 2 & 2 & 4 & Moderate & Preview and schema checks catch common errors.\\
+R07 & 3 & 2 & 6 & High & New features add dependencies and test work.\\
+R08 & 2 & 3 & 6 & High & A faulty restore can affect several workflows.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Risk Planning}
+
+The response plan links each risk to a practical action. Most risks can be reduced through validation, focused testing and an explicit handover. Additional feature requests can be deferred until the selected scope is verified.
+
+The response strategy needs to identify when the team can act. A current balance check belongs to the transaction. A role review belongs to the API and should be tested with representative accounts. Changes outside the approved scope belong to a later planning decision. Table~\ref{tab:risk-response} uses the register's same IDs so the reason for each control remains identifiable.
+
+\begin{longtable}{@{}P{.10\linewidth}P{.20\linewidth}P{.61\linewidth}@{}}
+\caption{Risk response planning}\label{tab:risk-response}\\
+\toprule ID & Strategy & Planned response\\\midrule\endfirsthead
+\toprule ID & Strategy & Planned response\\\midrule\endhead
+\bottomrule\endlastfoot
+R01 & Mitigate & Check stock and related source quantities within the posting transaction. Verify the last-unit and competing-receipt cases.\\
+R02 & Mitigate & Require a request key for mutations and preserve the successful result for an eligible replay.\\
+R03 & Mitigate & Check permissions on the server and test both data exposure and write responses by role.\\
+R04 & Mitigate & Compare the captured stock revision at count posting. Guide staff to start a new count if it changed.\\
+R05 & Mitigate & Use documented demo and persistent profiles. Check database initialization and startup before persistent verification.\\
+R06 & Mitigate & Preview imports, recheck accepted data at commit, and validate document sources again at posting.\\
+R07 & Avoid & Defer changes beyond the single-location scope and document their dependencies for a later pilot.\\
+R08 & Mitigate & Restore into an empty isolated target, then review references, media and ledger consistency.\\
+\end{longtable}
+
+\section{RMMM (Risk Mitigation Management and Monitoring) Plan}
+
+The five response cards cover stock conflicts, duplicate posting, permissions, stale counts, and recovery. Each identifies a preventive control, a check, and a response if the check fails. For handover, the maintainer can follow the verification, database, and backup instructions \cite{verification}.
+
+\riskcard{R01. Conflicting stock updates}{Backend contributor checks the available amount and source quantities within the same transaction.}{Run the competing receipt and last-unit sales tests and review reconciliation for the affected SKU.}{Hold further postings against the affected item and compare its source records and movement history before correcting it.}
+
+\riskcard{R02. Duplicate posting}{The API requires a mutation key and records the successful result.}{Replay the C3 receipt and check its movement count. Run the concurrent replay and persistence checks.}{Find the matching request outcome and review the source document before issuing a new request.}
+
+\riskcard{R03. Incorrect permissions}{The API validates both the active session and permissions and filters restricted values.}{Use the clerk account in access tests and inspect responses for manager-only operations and cost fields.}{Suspend affected credentials if needed, recheck role assignment, and repeat both the read and write checks.}
+
+\riskcard{R04. Stale count or draft}{A recorded stock revision is checked when a count posts.}{Change a product balance or reservation after the snapshot and confirm that the saved count is rejected.}{Ask the manager to review current quantities and prepare a new count.}
+
+\riskcard{R08. Unusable backup}{Validate references and inventory history during restore into an empty target.}{Verify the restored records, image bytes and balances in an isolated test.}{Preserve the source backup, investigate the failure and perform a separate validated restore.}
+
+% ===========================================================================
+% Project Planning and Scheduling
+% ===========================================================================
+\chapter{Project Planning and Scheduling}
+\label{ch:planning}
+
+This chapter answers how much of the system was counted for planning and how that estimate connects to delivery. The starting point is the work a role performs, such as preparing a purchase, reading a balance or posting a sale. The calculation separates inputs, outputs, inquiries and logical data groups. Effort and cost follow only after those groups have been described so a reader can see which project decisions contributed to them.
+
+\section{Function Point Estimation}
+
+The inventory work progressed from review to data and API design, implementation, and verification. This chapter reconstructs a planning estimate around the implemented user-facing scope. It uses a function point approach to show where effort comes from \cite{ifpug}. The project crossed one application boundary: a React interface, Express services and the MongoDB adapter. Internal counters and retry metadata are part of implementation. Advanced media administration and recovery commands sit outside this sizing slice.
+
+\subsection{Functionality, Input, and Output List}
+
+The main functions are presented by the role that performs them. A higher role may perform shared staff work, so the shared rows are listed once.
+
+\begin{table}[htbp]
+\centering
+\caption{Clerk functionalities}
+\label{tab:fp-clerk}
+\begin{tabular}{@{}P{.24\linewidth}P{.31\linewidth}P{.37\linewidth}@{}}
+\toprule Functionality & Input & Output\\\midrule
+Staff access & Credentials or account action & Authorized session or clear refusal\\
+Catalogue and customers & SKU, filters or customer fields & Product availability or saved customer data\\
+Sales & Product lines, quantities, order action & Draft, confirmed hold, cancelled state, or issued sale and invoice\\
+Incoming payment & Sale, amount and payment method & Saved settlement result\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Manager functionalities}
+\label{tab:fp-manager}
+\begin{tabular}{@{}P{.24\linewidth}P{.31\linewidth}P{.37\linewidth}@{}}
+\toprule Functionality & Input & Output\\\midrule
+Products and purchases & Master data, supplier, quantities, costs & Saved catalogue or confirmed order\\
+Receipt & Order, acceptance and rejects & Receipt, purchase progress, stock movement\\
+Return and count & Original line or stock snapshot, quantity and reason & Posted return or count, movement where applicable\\
+Management reports & Product, date, or report selection & Ledger, stock/valuation, reconciliation, or export\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Administrator functionalities}
+\label{tab:fp-admin}
+\begin{tabular}{@{}P{.24\linewidth}P{.31\linewidth}P{.37\linewidth}@{}}
+\toprule Functionality & Input & Output\\\midrule
+Staff administration & Identity, role or status & Saved staff permissions and audit information\\
+Business settings & Business identity and tax defaults & Settings used by subsequent operations\\
+Catalogue import & Proposed rows and preview/commit action & Validation findings or accepted data\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Function Point Classification}
+
+An external input (EI) maintains data or controls processing. An external output (EO) provides a computed or formatted result. An external inquiry (EQ) retrieves information. An internal logical file (ILF) groups application-maintained business data. An external interface file (EIF) is a logical group maintained by another application. Stockroom takes CSV rows as input and does not consult an external business dataset in this sizing boundary, so the EIF count is zero.
+
+\begin{longtable}{@{}P{.08\linewidth}P{.15\linewidth}P{.70\linewidth}@{}}
+\caption{Counted functions and planning complexity bands}\label{tab:fp-list}\\
+\toprule Class & Band & Counted functions\\\midrule\endfirsthead
+\toprule Class & Band & Counted functions\\\midrule\endhead
+\bottomrule\endlastfoot
+EI & Low (7) & Sign in, sign out, change own password, maintain categories, maintain customers, maintain suppliers, maintain business settings.\\
+EI & Average (7) & Maintain products, manage staff, draft/confirm a purchase, reserve/cancel a sale, record settlement, post a count, commit product import.\\
+EI & High (3) & Post receipt, issue sale, post linked return.\\
+EO & Low (2) & Export stock balance, export movement history.\\
+EO & Average (2) & Build dashboard, calculate replenishment suggestions.\\
+EO & High (1) & Produce the valuation and reconciliation report family.\\
+EQ & Low (4) & View product detail, list categories, find a party, view own sale detail.\\
+EQ & Average (2) & Search movement history, inspect open purchase commitments.\\
+ILF & Low (4) & Categories, parties, business settings, audit history.\\
+ILF & Average (4) & Products and images, staff and sessions, invoices, movement ledger.\\
+ILF & High (1) & Inventory documents with line data, source links, and status.\\
+EIF & All (0) & No externally maintained dataset in scope.\\
+\end{longtable}
+
+The count groups related actions at the level of a user-facing function. Separate API requests may support the same recognized goal. For example, confirming or cancelling a sale changes its reservation state, while issuing produces an additional physical and financial record. Those distinctions matter more to sizing than the number of buttons or URLs. The classifications remain indicative because the practicum did not include a formal independent function-point count.
+
+\section{Identifying Complexity}
+
+The calculation uses standard unadjusted weights \cite{fpweights}. The scope and groupings are planning judgments. A formal count would enumerate each distinct user-recognizable data element (DET), referenced file group (FTR) for transactions, and record subgroup (RET) for data functions. The worked examples below show the basis of the planning bands and identify representative elements.
+
+\subsection{Complexity of Transition Functions (EI, EO, EQ)}
+
+In function point analysis these are transaction functions. Posting a receipt handles the proposal, current order, product balance, and ledger in one action. An inquiry reads fewer groups and changes no inventory state. Table~\ref{tab:fp-transition} shows how field and record-group choices affect the estimate.
+
+\begin{table}[htbp]
+\centering
+\caption{Representative transaction classifications}
+\label{tab:fp-transition}
+\begin{tabular}{@{}P{.19\linewidth}P{.36\linewidth}P{.23\linewidth}P{.15\linewidth}@{}}
+\toprule Action & Example user data elements & Referenced groups & Band and points\\\midrule
+Post receipt (EI) & Source order, accepted and rejected quantities, cost and notes & Documents, products, movements & High, 6\\
+Issue sale (EI) & Sale, selected quantities, price, discount, tax & Documents, products, movements, invoices & High, 6\\
+View product (EQ) & SKU or product reference, name, quantity & Product catalogue & Low, 3\\
+Export stock (EO) & Product and date filters, rendered balance and value fields & Products, movement history & Low, 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The examples illustrate the complexity bands. The point total uses the complete classification in Table~\ref{tab:fp-list}.
+
+\subsection{Complexity of Data Functions (ILF, EIF)}
+
+Inventory documents form a logical group with headers, embedded lines, source references and optional workflow data. Invoices form a distinct group because they preserve a business and line snapshot. Product images are stored independently of physical stock, but belong to the product catalogue for this estimate. Table~\ref{tab:fp-data} illustrates why a physical collection count and a function point count differ.
+
+\begin{table}[htbp]
+\centering
+\caption{Representative logical data classifications}
+\label{tab:fp-data}
+\begin{tabular}{@{}P{.22\linewidth}P{.43\linewidth}P{.25\linewidth}@{}}
+\toprule Data group & Representative data, record subgroups and purpose & Band and points\\\midrule
+Documents & Header, embedded lines, source references, return and settlement fields & High ILF, 15\\
+Products/images & Catalogue identity, stock and revision, image metadata & Average ILF, 10\\
+Invoices & Invoice identity, original business details and captured lines & Average ILF, 10\\
+Categories & Category identity, name and active status & Low ILF, 7\\
+External group & No separate external application-owned data consulted & EIF, 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Unadjusted function point summary}
+\label{tab:fp-total}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule Class & Low weighted & Average weighted & High weighted & Total\\\midrule
+EI & \(7(3)=21\) & \(7(4)=28\) & \(3(6)=18\) & 67\\
+EO & \(2(4)=8\) & \(2(5)=10\) & \(1(7)=7\) & 25\\
+EQ & \(4(3)=12\) & \(2(4)=8\) & \(0(6)=0\) & 20\\
+ILF & \(4(7)=28\) & \(4(10)=40\) & \(1(15)=15\) & 83\\
+EIF & 0 & 0 & 0 & 0\\
+\midrule Total & 69 & 86 & 40 & \textbf{195}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Transactional functions contribute 112 estimated points, and logical data contributes 83. Together they yield 195 unadjusted points.
+
+The 195 unadjusted function points measure scope. The effort calculation applies a separate productivity range and records the deployment and workload assumptions that affect the estimate.
+
+\subsection{Performance and Environment Impact (GSC)}
+
+The general system characteristics describe factors that can influence effort. Table~\ref{tab:gsc} records the available evidence for each. The available evidence supports using the unadjusted points for the effort calculation.
+
+\begin{longtable}{@{}P{.33\linewidth}P{.59\linewidth}@{}}
+\caption{General system characteristics and available evidence}\label{tab:gsc}\\
+\toprule Characteristic & Observation or unassessed condition\\\midrule\endfirsthead
+\toprule Characteristic & Observation or unassessed condition\\\midrule\endhead
+\bottomrule\endlastfoot
+Data communications & Browser and API exchange JSON. Deployment network conditions are unassessed.\\
+Distributed processing & Separate interface, application, and storage responsibilities. No distributed workload measure.\\
+Performance & Representative behavior checked. No measured throughput target.\\
+Heavily used configuration & Local development and isolated verification. Sustained operating load unassessed.\\
+Transaction rate & Same-item concurrency tested. Daily transaction rate unassessed.\\
+Online data entry & Interactive documents and CSV preview/commit.\\
+End-user efficiency & Role-based screens and explicit action feedback. Usability pilot pending.\\
+Online update & Inventory documents update current balances and linked records.\\
+Complex processing & Receipt limits, reservations, retry control, valuation and returns require validation.\\
+Reusability & Shared validation and storage operations serve several feature modules.\\
+Installation ease & Local deployment documented. Persistence requires replica-set configuration.\\
+Operational ease & Report filters, backup and restore tools are implemented. Operating procedure requires local ownership.\\
+Multiple sites & Single-location operation in scope.\\
+Facilitate change & Code is grouped by feature with architecture checks and regression tests.\\
+\end{longtable}
+
+\subsection{Final Effort Calculation}
+
+At 1.2--1.8 person-hours per point, the 195 unadjusted function points imply an estimated range of 234--351 person-hours. The midpoint is \(195 \times 1.5 = 292.5\) person-hours and is used in the effort distribution and cost estimate.
+
+\section{Detailed Effort Distribution}
+\label{sec:effort}
+
+\begin{figuregroup}
+Implementation accounts for the largest share because purchase, sale, and return operations update several linked records. Integration and verification account for a quarter of the estimate. They include checking the browser workflow and verifying writes in the persistent database. Table~\ref{tab:effort} and Figure~\ref{fig:effort-distribution} show the allocation of the 292.5 estimated person-hours.
+
+{\centering\captionsetup{type=table}
+\caption{Effort distribution and expected deliverables}
+\label{tab:effort}
+\begin{tabular}{@{}P{.35\linewidth}rrP{.31\linewidth}@{}}
+\toprule Phase & Share & Hours & Deliverable\\\midrule
+Requirements and review & 15\% & 43.9 & Scope and requirements\\
+Technical design & 20\% & 58.5 & Data and service design\\
+Implementation & 35\% & 102.4 & Integrated workflows\\
+Integration and verification & 25\% & 73.1 & Workflow and database evidence\\
+Handover documentation & 5\% & 14.6 & Demonstration and report\\
+\midrule Total & 100\% & 292.5 & \\\bottomrule
+\end{tabular}\par}
+
+\fixeddiagramfigure[.37]{effort-distribution}{Illustrative distribution of project effort}{fig:effort-distribution}
+\end{figuregroup}
+
+\Needspace{.74\textheight}
+\section{Project Schedule Chart}
+
+\begin{figuregroup}
+The reconstructed plan covers \PlacementPeriod. Review and design establish the data and validation requirements, and integration begins as each workflow becomes available for testing.
+
+The schedule shows dependencies and expected outputs. Data design follows agreement on products, parties, orders, and movements. Integration builds on completed workflows, and the handover draws on the verification record.
+
+\par\medskip
+{\centering
+\captionsetup{type=table}
+\caption{Project schedule, dependencies and deliverables}
+\label{tab:schedule}
+\begin{tabular}{@{}P{.22\linewidth}P{.13\linewidth}P{.27\linewidth}P{.29\linewidth}@{}}
+\toprule Phase & Weeks & Dependency & Expected output\\\midrule
+Requirements & 1--3 & Placement and workflow review & Scope and acceptance conditions\\
+Technical design & 2--5 & Confirmed stock and role rules & Collection and API design\\
+Implementation & 4--10 & Stable feature contracts & Purchases, sales and related operations\\
+Integration and checking & 7--12 & Runnable paths and sample records & Browser and persistent checks\\
+Documentation and handover & 11--13 & Integrated results & Demo, report and recovery notes\\
+\bottomrule
+\end{tabular}\par}
+
+\fixeddiagramfigure[.37]{project-schedule}{Reconstructed thirteen-week project schedule}{fig:schedule}
+\end{figuregroup}
+
+\addtocontents{lot}{\protect\newpage}
+\Needspace{.79\textheight}
+\section{Project Cost Estimation}
+\label{sec:cost}
+
+The estimate uses 292.5 person-hours at an assumed BDT 250 per hour. The tables itemize the direct costs and the contingency allowance.
+
+\costblock{Personnel cost estimate}{Development and verification & \(292.5 \times 250\) & 73,125.00\\}
+\costblock{Hardware cost estimate}{Existing development equipment & Assumed available & 0.00\\}
+\costblock{Software and hosting cost estimate}{Pilot hosting and backup & Illustrative allowance & 3,600.00\\}
+\costblock{Other cost estimate}{Demonstration and documentation & Illustrative allowance & 1,200.00\\}
+
+\begin{table}[htbp]
+\centering
+\caption{Grand total of illustrative project costs}
+\label{tab:cost}
+\begin{tabular}{@{}P{.68\linewidth}r@{}}
+\toprule Calculation & BDT\\\midrule
+Direct costs including labour & 77,925.00\\
+Contingency at 10\% & 7,792.50\\
+\midrule \textbf{Total} & \textbf{85,717.50}\\\bottomrule
+\end{tabular}
+\end{table}
+
+These figures demonstrate the relationship between functional scope, assumed effort, and cost. An operational budget would require actual staffing rates and service requirements.
+
+% ===========================================================================
+% Designing
+% ===========================================================================
+\chapter{Designing}
+\label{ch:design}
+\addtocontents{lof}{\protect\newpage}
+
+This chapter first shows what information Stockroom reads and writes. It then explains how the database preserves the relationship between that information and the records staff see. The interface section follows the same \texttt{PRAC-001} case from the first posted receipt to reconciliation.
+
+A goods receipt combines quantities entered at delivery with the outstanding amount held in the source order. Reconciliation instead compares the current product position with documents and movements. These two examples connect the data flows to the stored records and screens presented later in the chapter.
+
+\section{Data Flow Diagram}
+
+Data-flow diagrams show information exchanged among users, processes, and stores. Arrows identify the inputs and outputs of each process, such as the purchase order read during a receipt and the movement saved after posting.
+
+\subsection{Level 0 DFD (Context Diagram)}
+
+Figure~\ref{fig:dfd-context} shows Stockroom as one process. Staff provide access details, master data, inventory actions, and report filters. The system returns session results, master records, posting results, and authorized reports. Staff enter customer and supplier information as party records.
+
+\fixeddiagramfigure{dfd-context}{Level 0 context diagram for the Stockroom staff workspace}{fig:dfd-context}
+
+\subsection{Level 1 DFD}
+
+The four internal processes in Figure~\ref{fig:dfd-one} keep the external staff exchanges from Level 0. Access reads staff and session information. Master-data maintenance reads and writes catalogue and party data. Inventory processing consults orders, movements and request records, then records an eligible outcome. Reporting reads the underlying stock and transaction information before returning the permitted result. A repeated store identifier in the drawing represents the same logical store.
+
+\fixeddiagramfigure{dfd-level-one}{Level 1 processes showing staff exchanges and logical stores}{fig:dfd-one}
+
+Consider the two staff requests in the running example. Confirming the purchase produces an order state that inventory processing later reads. Checking reconciliation produces a view that depends on stock and movement data, with no corresponding posting write. Keeping those requests in different process groups gives the reader a clear way to follow the source of each value. It also makes the permission boundaries visible. The ledger, valuation, and reporting views belong to a manager's review responsibilities.
+
+\begin{figuregroup}
+\reporttopic{Architecture and request boundary.} React manages the browser views and forwards requests to the Express API \cite{react,express}. The API checks identity, permission and input and calls the service for the requested workflow. Persistent transaction processing uses the MongoDB replica-set adapter. The demonstration mode uses generated, temporary records. A deferred response represents a profile that is not ready for operations.
+
+\fixeddiagramfigure[.50]{system-architecture}{Browser, application, and storage responsibilities}{fig:architecture}
+
+{\centering
+\captionsetup{type=table}
+\caption{Representative request groups used in the design}
+\label{tab:api-groups}
+\begin{tabular}{@{}P{.32\linewidth}P{.60\linewidth}@{}}
+\toprule Request group & Purpose and control\\\midrule
+\texttt{/auth/*}, \texttt{/workspace} & Sign in or renew access and obtain a workspace filtered by role.\\
+\texttt{/products}, \texttt{/parties} & Maintain catalogue and party records independently of stock posting.\\
+\texttt{/documents} & Create a document and post an eligible action using a current revision and request key.\\
+\texttt{/imports/*}, \texttt{/reports/*} & Preview and commit supported changes, or return data for a permitted report and export.\\
+\bottomrule
+\end{tabular}\par}
+\end{figuregroup}
+
+The API carries a document revision and a request key for eligible changes. They protect unrelated aspects of the workflow. Revision checking prevents an old edit from being accepted as current. The request key identifies an operation that may already have been processed. In the receipt case the application returns the original outcome after the same request is submitted again. In the count case, a new movement or hold would invalidate the original snapshot. Chapter~\ref{ch:testing} checks both effects.
+
+\subsection{Level 2 DFD}
+
+The Level 2 views expand three parent processes in Figure~\ref{fig:dfd-one}. The inventory figures follow transaction data through validation and posting. The access figure follows the session data, and the report figure follows the data used to explain stock balances. The same E1 and D1--D4 identifiers are used throughout. Where a staff request fails a check, the returned result identifies the failure.
+
+\begin{figuregroup}
+\reporttopic{Goods receipt at C3.} The request identifies the order and the proposed accepted and rejected amounts. The service reads the current order and quantity already received. Six units are accepted against ten ordered, leaving four outstanding. The posting updates the purchase progress, receipt, stock and movement records. An excessive quantity is rejected before those effects are saved.
+
+\fixeddiagramfigure{dfd-receipt}{Level 2 data flow for goods receipt}{fig:dfd-receipt}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Issue of a sale at C5.} The service reads an eligible sale and the current product stock and hold. Issue consumes the units, releases the hold, and saves movement and invoice evidence. The application can reject an invalid sale state before creating an invoice. An invoice is evidence of issue, while payment is recorded through a separate action.
+
+\fixeddiagramfigure{dfd-sale}{Level 2 data flow for sales issue and invoice creation}{fig:dfd-sale}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Restock return at C6.} The return request identifies the issued sale, original line, quantity and disposition. Previous returns constrain what can still be posted. Both valid dispositions preserve the return evidence. One usable box is restocked in the case. Only the restock branch updates usable stock and creates a positive movement.
+
+\fixeddiagramfigure{dfd-return}{Level 2 data flow for checking and posting a customer return}{fig:dfd-return}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Staff access and session state.} Figure~\ref{fig:dfd-access} follows sign-in, renewal and sign-out through the same staff access boundary. The account and session records supply the current state. A successful sign-in creates a session, while a valid renewal updates it. A rejected refresh can still revoke the session when a previously used refresh credential is presented.
+
+\fixeddiagramfigure{dfd-access}{Level 2 data flow for staff access and session state}{fig:dfd-access}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Physical count at C7.} Figure~\ref{fig:dfd-count} separates the saved snapshot from the live product position. When the saved revision matches, the observed quantity can be compared with the earlier balance. A matching count saves the count result. An eligible nonzero difference also produces a movement and a stock update. If the snapshot is stale, staff need a fresh count before posting.
+
+\fixeddiagramfigure{dfd-count}{Level 2 data flow for stock count validation and posting}{fig:dfd-count}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Payments and refunds.} Figure~\ref{fig:dfd-settlement} shows how the proposed payment amount is checked against an issued sale or posted receipt. Prior settlements and eligible returns determine the remaining amount. The clerk's role can post eligible incoming sales payments. Refunds and supplier payments require a manager. The result is a settlement record associated with the source document.
+
+\fixeddiagramfigure{dfd-settlement}{Level 2 data flow for settlement eligibility and posting}{fig:dfd-settlement}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Reconciliation and export.} Figure~\ref{fig:dfd-reconciliation} shows the different sources compared in the report. The product supplies current quantity, value and holds. Ledger movements and confirmed sale lines explain those values independently. The output names any difference and can be exported. Staff can investigate a discrepancy before deciding whether a separate correction is justified.
+
+\fixeddiagramfigure{dfd-reconciliation}{Level 2 data flow for reconciliation and export}{fig:dfd-reconciliation}
+\end{figuregroup}
+
+\section{Database Design}
+
+The database stores both current product information and the records of completed transactions. Shared catalogue and party references describe the current workspace. An issued invoice preserves the values used when the sale was posted.
+
+\subsection{Normalization}
+
+Reusable catalogue and business information lives in distinct records. A product can refer to a category, and an inventory document can refer to a party. Updating a category or party does not require editing every product or document that points to it. Movements are stored separately from the current item balance so staff can inspect the history without reconstructing it from form edits.
+
+The logical design applies the normalization principle of keeping reusable facts in one place. MongoDB also supports embedding. Stockroom embeds document lines because they belong to the same transaction, and keeps business and invoice line snapshots to preserve issue-time details. The stock balance is stored with the product for operational use, and reconciliation checks it against the historical ledger. These are deliberate choices about how linked and historical data should be read and written together.
+
+The same reasoning applies to stock. Product records make current balances available without rebuilding the ledger during every operation. The ledger gives managers evidence to check that balance. A movement therefore needs a product, a source document and line, and the signed effect of the operation. Keeping those relationships explicit makes it possible to compare the current quantity with the sequence of receipts, issues and returned units.
+
+\subsection{Entity-Relationship Diagram}
+
+Figure~\ref{fig:erd} shows the relationships among ten Stockroom collections and the document lines embedded in transaction records. It uses the same Chen notation, with rectangles for entities, named relationship diamonds, and an oval for each displayed attribute. Underlining marks a record identifier. The \texttt{[U]} and \texttt{[O]} marks identify selected unique and optional fields. At an entity end, \((\mathrm{min},\mathrm{max})\) gives the number of relationships in which one instance of that entity may participate. A double line marks mandatory participation. The enlarged sheet keeps attributes and their relationship paths together at a readable size.
+
+\erdfoldout{erd}{Stockroom Chen ERD with attributes, keys, and participation constraints}{fig:erd}
+
+The catalogue chain begins with Category and Product. A category can classify many products, and a product can have no category. The product's base unit, barcode, on-hand quantity and reserved quantity are fields on the product record. The balance can be checked against its movement history. An image has a product owner. A product can also refer to a preferred supplier through Party, which is used for both suppliers and customers.
+
+Follow Document through the double diamond to Document Line. The double rectangle marks the embedded line, whose identifier is interpreted alongside its owning document. A line identifies a product and can cause a movement when a physical change is posted. A sale may create one invoice, which retains the amount and business details from issue. Staff User connects the transaction records to the account responsible for the action, and also connects to login sessions and audit entries.
+
+The two document self-relationships represent different business rules. A dependent receipt, return, or settlement refers to a source document. A return also identifies its original line through \texttt{sourceLineId}. An original posting may have one direct reversal, whose record points back to that posting. Reversals keep the earlier evidence available. Table~\ref{tab:data-support} documents the three operational collections. Request records store the results used for retries, business settings supply the details copied into invoices, and counters allocate document numbers.
+
+\begin{figuregroup}
+Figure~\ref{fig:case-records} follows the source records from purchase and receipt to issue, invoice, return, and count for \texttt{PRAC-001}.
+
+\fixeddiagramfigure[.42]{case-records}{Record lineage for the PRAC-001 walkthrough}{fig:case-records}
+\end{figuregroup}
+
+\subsection{Database Table Structure}
+
+MongoDB collections store a string \_id and a nested record. Tables~\ref{tab:data-catalogue}--\ref{tab:data-support} show the key fields by responsibility. Field names refer to the values inside record. Application IDs connect records. Optional references depend on the document kind and state. These tables describe the persistent implementation at the documented project revision \cite{stockroom}.
+
+The field tables show how to move from the conceptual model to the stored structures. A label such as Product in the ERD describes an inventory concept. In the collection it appears as a stored record with a SKU, stock revision and carrying value. A source-line reference identifies a line embedded in the named document. It is therefore interpreted in combination with its document reference. Operational services and restore validation check these references. The schema's unique indexes address different concerns, including duplicate SKUs, transaction numbering and repeated movement positions.
+
+\begin{longtable}{@{}P{.16\linewidth}P{.37\linewidth}P{.39\linewidth}@{}}
+\caption{Catalogue and stock collections}\label{tab:data-catalogue}\\
+\toprule Collection & Fields and types & Use or constraint\\\midrule\endfirsthead
+\toprule Collection & Fields and types & Use or constraint\\\midrule\endhead
+\bottomrule\endlastfoot
+categories & id, name, status (strings). & Category name has a unique index with collation. Products may reference a category.\\
+products & sku, optional barcode, categoryId, preferredSupplierId, imageIds. & SKU is unique. A unique partial index covers present string barcodes. Category and supplier references may be absent.\\
+products & baseUnit, stockQuantity, reservedQuantity, stockValueMinor, stockRevision. & The quantity and value fields are whole numbers. Stock revision tracks changes relevant to a count.\\
+parties & kind, code, name, contact and status fields. & Supplier or customer. The pair kind/code is unique. A document may name a party and a product may prefer a supplier.\\
+images & productId, mime, alt, bytes (strings). & Image belongs to a product and is accessed through an authenticated media action.\\
+movements & productId, sourceId, sourceLineId, actorId, sequence. & Unique product/sequence and source/line compound indexes. A movement refers to a line within the source document.\\
+movements & quantityDelta, quantityAfter, valueDeltaMinor, postedAt. & Delta explains the stock effect, balance records the immediate result, and posting time supports ledger review.\\
+\end{longtable}
+
+\begin{longtable}{@{}P{.16\linewidth}P{.37\linewidth}P{.39\linewidth}@{}}
+\caption{Transaction, line, and invoice records}\label{tab:data-transactions}\\
+\toprule Collection or record & Fields and types & Use or constraint\\\midrule\endfirsthead
+\toprule Collection or record & Fields and types & Use or constraint\\\midrule\endhead
+\bottomrule\endlastfoot
+documents & number, kind, status, revision, actorId, optional or nullable business references. & Number is unique within documents. Type-specific input and transition rules determine what may be posted.\\
+documents & sourceId, sourceLineId, reversalOf, reversedBy, invoiceId. & Source relationships are validated by the application. Returns refer to the original source line. Reversal links preserve both documents.\\
+documents & actualReceived, snapshots, disposition, amountMinor, direction. & Fields apply to certain kinds. Purchase progress stores accepted totals. Count snapshots store quantity and revision. Settlements store actual cash direction.\\
+Embedded lines & id, productId, quantity, optional rejectedQuantity, amounts in minor units, and tax in basis points. & A line belongs to its enclosing document. An invoice also embeds captured lines. Settlement documents can have no product lines.\\
+invoices & number, saleId, saleNumber, business, lines, totalMinor, issuedAt. & Number is unique within invoices. The issue service creates the sale link and retains a historical snapshot.\\
+\end{longtable}
+
+\begin{figuregroup}\centering\captionsetup{type=table}
+\caption{Access and supporting collections}\label{tab:data-support}
+\begin{tabular}{@{}P{.16\linewidth}P{.37\linewidth}P{.39\linewidth}@{}}
+\toprule Collection & Fields and types & Use or constraint\\\midrule
+users & id, email, role, status, credential fields. & Email is unique. Access checks use current staff state and credentials.\\
+sessions & sid, userId, expiry, revocation and refresh state. & Session identifier is unique. A session belongs to a staff account.\\
+audit & actorId, actorName, action, entityId, detail. & Actor and contextual subject allow actions to be reviewed. The subject can represent different record types.\\
+requests & key, fingerprint, result. & Unique request key records the operation result. Equivalent retries can obtain the saved outcome.\\
+settings & Business identity, currency, defaultTaxBps, timezone. & Supplies operating defaults and the business snapshot used in an invoice.\\
+counters & name, value. & Supplies controlled increments for numbered records.\\
+\bottomrule
+\end{tabular}
+\end{figuregroup}
+
+A current balance is useful when staff prepare a sale. A ledger is useful when they ask how it changed. When an eligible action depends on both, the persistent adapter updates the balance, source document, and related writes within a transaction. Chapter~\ref{ch:testing} checks the result under concurrency and a forced failure.
+
+\section{Interface Design}
+
+Stockroom organizes the interface around the actions available to each staff role. The sign-in and dashboard introduce the workspace. The catalogue, receipt, invoice, and reconciliation screens then show how the records created in the \texttt{PRAC-001} walkthrough become visible to staff.
+
+\begin{figuregroup}
+\reporttopic{Staff access and orientation.} The sign-in screen leads to a dashboard whose records and actions reflect the staff member's permissions.
+\democapture[.24]{login}{Staff sign-in screen}{fig:screen-login}
+\democapture[.25]{dashboard}{Stockroom dashboard}{fig:screen-dashboard}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Catalogue and receipt.} Staff locate an item by SKU and check its available quantity. In the receipt from C3, the source order and accepted quantity explain the six-unit movement.
+\democapture[.24]{products}{Product catalogue}{fig:screen-products}
+\democapture[.34]{case-receipt}{Posted receipt GR-000001 and the accepted quantity}{fig:case-receipt}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Invoice and movement history.} The invoice preserves the four issued units and the prices used in C5. The movement history shows the stock effects with their source document numbers.
+\democapture[.43]{case-invoice}{Issued invoice INV-000001 for four boxes}{fig:case-invoice}
+\democapture[.20]{case-movements}{Movement history for PRAC-001}{fig:case-movements}
+\end{figuregroup}
+
+\begin{figuregroup}
+\reporttopic{Reconciliation and supervision.} The final reconciliation for \texttt{PRAC-001} shows zero differences. A manager can review counts, and an administrator uses the staff screen to maintain roles and account status.
+\democapture[.18]{case-reconciliation}{Reconciliation of PRAC-001}{fig:case-reconciliation}
+\democapture[.20]{counts}{Stock count review screen}{fig:screen-counts}
+\democapture[.20]{staff}{Staff roles and account status}{fig:screen-staff}
+\end{figuregroup}
+
+% ===========================================================================
+% System Quality and Testing
+% ===========================================================================
+\chapter{System Quality and Testing}
+\label{ch:testing}
+A usable inventory system needs to show the right result and leave the right records. Those outcomes can fail independently. For example, a sale might display a confirmation while a later write leaves its invoice or movement incomplete. A correct posted balance can also be hard for the user to interpret if the updated record does not reach the interface. This chapter explains the quality checks used for those different problems, then gives the data, expected result, observed result and verification source for the important cases.
+
+\section{System Quality Assurance Activities}
+
+I used sample records to check whether the staff action, returned document state, and stored balance agreed. During team integration, a useful check was to follow the same SKU into the workspace and the movement history. That made it possible to distinguish a screen refresh problem from an inventory-rule problem.
+
+\begin{itemize}
+  \item \textbf{Boundary and validation checks.} Reject invalid quantities, unknown fields, missing links, and inappropriate document transitions.
+  \item \textbf{Role checks.} Exercise a protected URL and inspect the response for a clerk and a manager. Check authorization during the request, including access to sensitive values.
+  \item \textbf{Integrated workflow checks.} Follow purchases through receipt and sales through issue, then compare their movement history and balances.
+  \item \textbf{Data integrity checks.} Exercise repeated requests, competing transactions, rollback, and recovery using the environments appropriate to those behaviors.
+  \item \textbf{Regression checks.} Repeat relevant tests when a change affects source documents, stock, invoice values, permissions, or import handling.
+\end{itemize}
+
+I used the ordinary staff workflow to decide what to inspect after a change. An operation that is meant to be read-only should leave balances and history intact. A physical change should produce a source reference that appears in the movement log. A refusal should report why the operation could not be performed and keep the earlier state. Testing a complete chain of operations was especially valuable after integration because the data created by one feature becomes the input to the next. A goods receipt, for example, becomes the reason a clerk can reserve products in a sale.
+
+\section{Software Test Cases}
+
+The verification used Vitest for backend and client rules, Playwright for browser workflows \cite{playwright}, and a dedicated MongoDB replica set for persistence, transactions, and restart behavior \cite{verification}. Testing levels answer different questions. A unit test checks one calculation or helper. An integration test checks collaborating modules and storage effects. A browser test checks the actions a staff member can see and complete. The persistent database acceptance suite exercises conditions an in-memory demo cannot establish.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\captionsetup{type=table}
+\centering
+\caption{Recorded Stockroom verification results}
+\label{tab:quality-runs}
+\begin{tabular}{@{}P{.28\linewidth}P{.49\linewidth}P{.14\linewidth}@{}}
+\toprule Suite & What the run checked & Passed\\\midrule
+Backend & Business rules, service integration, HTTP validation and authorization & 42\\
+Frontend & API client behavior, CSV, prices and chart dates & 9\\
+Browser & Nine journeys exercised on desktop and mobile Chromium profiles & 18\\
+MongoDB acceptance & Transactions, concurrency, durable replay, restore, and restart & 8\\\midrule
+Total automated executions & Recorded verification run, 30 December 2026 & \textbf{77}\\\bottomrule
+\end{tabular}
+\end{minipage}\par\medskip
+
+The recorded verification also passed the architecture check and the Vite production build. Table~\ref{tab:quality-runs} counts automated executions, including both browser profiles. The \texttt{PRAC-001} walkthrough is recorded separately in Section~\ref{sec:case-results}.
+
+Browser tests check staff workflows and displayed results. Service and HTTP tests check validation and role permissions, while the MongoDB acceptance suite exercises concurrency, persistence, and recovery using isolated records.
+
+\section{Testing Scenario}
+\label{sec:case-results}
+
+A separate walkthrough used the application's HTTP API and a generated product. Table~\ref{tab:case-results} records the values returned by the application after each checkpoint. The browser screenshots came from the same run and show the receipt, invoice, movement history, and reconciliation. The trace shows why checking only the final count would be insufficient: a missing reservation at C4 could leave the later physical balance unchanged.
+
+\begin{table}[htbp]
+\centering
+\caption{Observed inventory balances for PRAC-001}
+\label{tab:case-results}
+\begin{tabular}{@{}P{.57\linewidth}rrr@{}}
+\toprule Checkpoint and source record & Physical & Reserved & Available\\\midrule
+C1. Create product \texttt{PRAC-001} & 0 & 0 & 0\\
+C2. Confirm purchase \texttt{PO-000002} for ten units & 0 & 0 & 0\\
+C3. Post \texttt{GR-000001} with six accepted and one rejected & 6 & 0 & 6\\
+C4. Confirm \texttt{SO-000001} for four units & 6 & 4 & 2\\
+C5. Issue \texttt{SO-000001} and create \texttt{INV-000001} & 2 & 0 & 2\\
+C6. Post usable return \texttt{CR-000001} for one unit & 3 & 0 & 3\\
+C7. Post count \texttt{COUNT-000001} for three units & 3 & 0 & 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four units remained outstanding after C3. A request for five more produced a conflict and stock stayed at six. Repeating the first receipt request with the same key returned the original result. At the end of the run, physical movements were \(+6\), \(-4\), and \(+1\). Reconciliation reported zero quantity, reservation, and value differences.
+
+A useful reading order for the checkpoint table is to compare C3 and C4 first. Physical stock stays at six while availability falls, showing that the reservation was recorded separately. Compare C4 with C5 next. Availability remains two, but the reason changes from six units with four held to two units with no hold. C6 restores one sale unit. The count at C7 checks that current quantity and ledger history agree. This sequence explains how to look at the table without relying on the final total alone.
+
+\reporttopic{Individual test records.} The following cards separate expected from observed results. Automated observations are those verified by the recorded passing tests, while the walkthrough cards report the application-state evidence described above.
+
+\testcard{T01. Staff session lifecycle}{FR01, NFR02. HTTP session event tests and browser sign-in.}{Sign in with a valid staff account. Refresh, attempt to reuse the earlier refresh credential, and retry a protected action.}{Valid access is granted. Refresh rotates the credential and a replayed previous credential cannot continue the session.}{The HTTP test verified rotation and revocation after reuse. Browser sign-in showed the authorized workspace.}
+
+\testcard{T02. Clerk access limits}{FR01, FR10, NFR02. HTTP role and browser route tests.}{Sign in as a clerk. Inspect the workspace and attempt to open a manager-only report directly.}{The report is denied, the restricted navigation is hidden, and cost-related fields are omitted from the clerk response.}{The route was blocked in the browser and the HTTP checks confirmed restricted data was omitted.}
+
+\testcard{T03. Partial receipt and excess quantity}{FR04, FR05, NFR01. Demo C3 and MongoDB receipt acceptance.}{Post six accepted against an order for ten, then request five more. Separately, post two competing receipts for four against an order for five.}{The first demo receipt succeeds and the excess is denied. Only one competing receipt posts in the persistent check.}{The demo balance stayed at six after the conflict. The database test stored four units and recorded one successful result.}
+
+\testcard{T04. Confirmation, issue, and invoice}{FR06, NFR03. Demo C4--C5 and browser sale journey.}{Reserve four of six available boxes and then issue the confirmed order. Open the invoice.}{Confirmation records a hold. Issue reduces physical stock, clears the hold, and creates a printable invoice.}{The demo moved from \(6/4/2\) to \(2/0/2\) for physical/reserved/available. It created INV-000001. The browser test opened the printed invoice view.}
+
+\testcard{T05. Competing last-unit sales}{FR06, NFR01. MongoDB acceptance.}{Start with one unit and issue two one-unit sales concurrently.}{One sale succeeds, avoids a negative balance, and creates one invoice.}{Exactly one result fulfilled. Physical and reserved quantities ended at zero and one invoice existed.}
+
+\testcard{T06. Repeat request and durable response}{FR05, NFR01. Demo replay and MongoDB acceptance.}{Replay the original receipt key. In persistent testing, repeat a five-unit opening operation with the same key and repeat after reconnecting.}{Identical requests return the saved result and create one stock movement per operation.}{The demo returned the original receipt. The persistence tests asserted matching results and one movement for the opening operation.}
+
+\testcard{T07. Late write failure}{FR06, NFR01. MongoDB rollback acceptance.}{Open stock of five, then inject a failure when saving the invoice for a two-unit issue.}{The operation rolls back and the original inventory is recoverable without manual correction.}{Physical quantity stayed at five, reserved stayed at zero, and no invoice or new movement survived. The sale remained a draft.}
+
+\testcard{T08. Return disposition and eligible quantity}{FR07, NFR03. Demo C6, backend workflow, and MongoDB acceptance.}{Return one usable box. Check discard with sample data. Use a persistent test with two concurrent returns against one two-unit sale.}{Restock adds usable stock, discard does not, and cumulative returns respect the source quantity.}{C6 added one. The workflow case checked both dispositions. The persistent test accepted one return and restored the original value of 230 minor units.}
+
+\testcard{T09. Stale count and matching count}{FR08, NFR01, NFR03. Demo C7 and backend workflow tests.}{Start a count, change stock or a reservation before posting, and test a second count whose snapshot still agrees.}{A stale count is rejected. A matching current count posts with no movement.}{The backend asserted stale-count rejection after a reservation change. C7 posted three counted units and left the movements unchanged.}
+
+\testcard{T10. Import preview and commit}{FR11, NFR02. Backend import tests and browser settings journey.}{Preview CSV rows, including invalid or duplicate inventory input, then commit valid rows under an authorized role.}{Invalid data is reported and a successful commit is applied once.}{Tests verified preview and idempotent commit, including opening stock. The browser journey showed preview and commit in the interface.}
+
+\testcard{T11. Recovery into an empty database}{FR12, NFR05. MongoDB restore and backend integrity tests.}{Create a backup containing a product and an image. Restore to an empty target and check a separate restore with broken inventory data.}{The restored quantities and image bytes match. Invalid data cannot become operational state.}{The MongoDB test restored stock of seven and matching image bytes. The backend integrity test rejected the mismatched ledger.}
+
+\testcard{T12. Persisted access and invoice after restart}{FR01, FR06, NFR05. MongoDB restart acceptance.}{Issue a two-unit sale from five units, log in, stop and restart the API, and request the workspace with the previously obtained session.}{The persistent application recovers the invoice and the session can retrieve authorized records.}{The post-restart workspace contained the linked invoice and three units of stock.}
+
+\testcard{T13. Payment and refund limits}{FR09, NFR03. Backend settlement workflow test.}{Record eligible payments and credits, then attempt payments or refunds above the remaining amount.}{Limits are enforced and an actual refund is distinct from a recorded credit.}{The workflow test verified the caps and recorded credits separately from refunds.}
+
+\begin{table}[htbp]
+\centering
+\caption{Case evidence linked to the requirements and design figures}
+\label{tab:case-trace}
+\begin{tabular}{@{}P{.17\linewidth}P{.43\linewidth}P{.33\linewidth}@{}}
+\toprule Checkpoint & Requirement and design & Evidence\\\midrule
+C1--C3 & FR02, FR04, FR05. Figure~\ref{fig:dfd-receipt}. & Receipt and order progress, T03 and T06.\\
+C4--C5 & FR06 and NFR01. Figures~\ref{fig:sale-states} and \ref{fig:dfd-sale}. & Hold, issue and invoice, T04, T05 and T07.\\
+C6 & FR07. Figure~\ref{fig:dfd-return}. & Return and stock movement, T08.\\
+C7 & FR08 and FR10. Figures~\ref{fig:count-activity} and \ref{fig:case-reconciliation}. & Count and reconciliation, T09.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The competing sales case tested the last-unit reservation rule. The forced invoice failure checked rollback after an earlier stock write. The restart and restore cases checked whether application records remained available after recovery. These results inform the risk responses in Chapter~\ref{ch:management}.
+
+The results support the single-location workflows tested here. A field pilot can extend the evaluation to staff task completion, response times at operating volumes, and recovery performance.
+
+% ===========================================================================
+% Ethical Considerations
+% ===========================================================================
+\chapter{Ethical Considerations}
+\label{ch:ethics}
+
+Inventory decisions can affect staff, customers and suppliers even though the system is used internally. An incorrect available quantity can lead someone to promise goods already reserved. A shared login can obscure who made a correction. An exported report can expose information that people do not normally need for their work. These examples make the project's ethical concerns concrete. They also connect them to decisions made in requirements and in the design of the underlying records.
+
+\section{Ethical Considerations in Software Development}
+
+\reporttopic{Privacy and role access.} Stockroom can contain staff accounts, supplier and customer contacts, product cost, and payment references. These data serve different duties. The API restricts access and withholds cost information from clerks. The report uses generated records so a reader can inspect the workflow without seeing operational customer or supplier data.
+
+\reporttopic{Accountability.} A movement keeps a reference to the action and document that caused it. This matters when someone challenges a balance or attributes a change to another staff member. At C7 the manager can trace the remaining quantity through the receipt, sale, and return. Named staff accounts and a documented review procedure establish responsibility for corrections.
+
+\reporttopic{Care with corrections and settlements.} A stale count cannot be treated as an instruction to overwrite newer activity. A discrepancy deserves investigation of timing, damage, misplaced units or data entry before a correction. An issued invoice retains its values, and a later return or refund is represented separately.
+
+\reporttopic{Backup, exports and disclosure.} Backups and reports may contain information from several roles. The application validates material before restoring it and revokes restored sessions. A deploying organization would need to approve where copies are stored, who can access them, and the retention policy. Screenshots and shared exports should use only the data required for their purpose.
+
+For a discrepancy, the responsible manager can trace the movement history, record the explanation, and obtain approval for any corrective posting. The record provides evidence for each step of that review.
+
+\section{Sustainability}
+
+For the practicum, economic sustainability concerns operating and maintenance effort. Social sustainability concerns how staff share information, understand responsibilities, and communicate with customers and suppliers.
+
+\subsection{Economic Sustainability}
+
+Open-source tooling makes local development possible without a commercial application licence. Ongoing costs remain for hosting, backup, staff training and changes to the implementation. The estimate in Chapter~\ref{ch:planning} gives one planning baseline. Time saved in purchasing or reconciliation is a possible benefit to check during a pilot, with actual deployment and support costs as context.
+
+A maintainer must manage staff access, rehearse database recovery, and test changes that affect shared workflows. Version control, setup instructions, and repeatable test cases support handover. A pilot can compare the time spent on stock checks and handovers with the cost of maintenance and training.
+
+\subsection{Social Sustainability}
+
+A shared view of availability can help staff avoid promising stock already committed to a sale. Linked records also give a manager a way to explain a discrepancy without relying on memory or informal handover. Staff training should explain the difference between a commitment, receipt, reservation, issue and settlement. A pilot should involve the people who perform these tasks and review the interface with different roles and devices. Handover documentation and a restore rehearsal would help another team member maintain the workflow responsibly.
+
+% ===========================================================================
+% Conclusion
+% ===========================================================================
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+The practicum addressed how staff can trace a stock balance through several inventory actions. This chapter summarizes the result, evaluates it against the objectives in Chapter~\ref{ch:introduction}, and reflects on my contribution and learning.
+
+\section{Overview of the Project}
+
+Stockroom supports catalogue management, receiving, reservations, sales, returns and inventory review in a single-location staff workspace. The demonstrated history explains three usable boxes as six received, four issued and one returned. The final count and reconciliation agreed with the movement history.
+
+The requirements and workflow sections address O1 through staff needs, acceptance conditions and sample scenarios. The design addresses O2 by showing how documents, embedded lines, stock and movement evidence fit together. The integration and controlled verification in Chapter~\ref{ch:testing} address O3. The walkthrough and operating limitations address O4 and give a concrete starting point for a later pilot.
+
+\section{Benefits of the Proposed System}
+
+\begin{itemize}
+  \item Staff can distinguish a purchase commitment from units actually received and a reservation from goods physically issued.
+  \item Managers can trace a stock discrepancy to its source document and compare the ledger with the current balance.
+  \item A repeated posting request can return its original outcome. A failed multi-record operation can roll back before presenting a successful result.
+  \item Role controls keep sensitive information within permitted views while ordinary sales work remains accessible to staff.
+\end{itemize}
+
+The clearest demonstrated benefit is traceability. At C5 the sale, invoice, and movement record the same issue. The return links to the original sale, and the final count records the manager's review without creating a stock adjustment.
+
+\section{Limitations}
+
+Stockroom covers a single location, whole-unit products, full sales-order issue, and manual settlement entry. Multi-location transfers and payment-service integration are possible extensions. The evaluation used generated records and isolated test environments. Operational acceptance, production throughput, availability, and accessibility conformance remain subjects for field evaluation.
+
+\section{Value of the Practicum}
+
+I began by tracing how staff decisions became inventory records. My work on APIs and database structure showed why correctness has to be checked at more than one stage. I had to consider what someone typed, whether the action was allowed, what was stored, and what another team member would see afterward. Validating a final balance alone could hide a reservation or missing history.
+
+My principal challenge was keeping quantities consistent when a transaction changed several records. Sample receiving and sales checks helped me trace a balance back to the first point at which it could become wrong. Working with the team on integration made it easier to describe which layer was responsible for a decision and what outcome the other modules needed to display. The placement developed my practical skills in API integration, data modelling, debugging, version control, and collaborative verification.
+
+I gained a clearer understanding of why a backend change should be checked from the user's next action as well as from the test that exercises it directly. A good result has to be visible and understandable to someone who did not write the service. For my future work, I would begin a new inventory feature by identifying the source of its quantities, the role entitled to change them, and the evidence that will let a teammate review the result after posting.
+
+\section{Future Work}
+
+A supervised pilot should begin with approved data and named roles and repeat the stock walkthrough with real operating procedures. The pilot can measure the time required to trace discrepancies, where staff misunderstand stock actions, and whether recovery procedures are practical. Based on the evidence, the team could prioritize support for multiple locations, partial dispatch, or changes to usability, accessibility and performance. Each change would need to preserve the links between source documents, movements, and balances.
+
+% ===========================================================================
+% References
+% ===========================================================================
+\begingroup
+\renewcommand{\bibname}{References}
+\renewcommand{\chapter}[2]{\frontsection{#2}}
+\begin{thebibliography}{9}
+
+\bibitem{stockroom}
+Stockroom project contributors, \textquotedblleft Stockroom --- Inventory Management System,\textquotedblright{} GitHub repository, commit 0f7863f. [Online]. Available: \url{https://github.com/TanjinaUrnisha-rgb/Practicum-/tree/0f7863faadcdf0247cabedad26d731b404fa19f1}. [Accessed: Dec. 29, 2026].
+
+\bibitem{verification}
+Stockroom project contributors, \textquotedblleft Implementation and verification status,\textquotedblright{} GitHub repository, Dec. 2026. [Online]. Available: \url{https://github.com/TanjinaUrnisha-rgb/Practicum-/blob/0f7863faadcdf0247cabedad26d731b404fa19f1/docs/IMPLEMENTATION_STATUS.md}. [Accessed: Dec. 29, 2026].
+
+\bibitem{astech}
+AS Technology, \textquotedblleft AS Technology,\textquotedblright{} company website. [Online]. Available: \url{https://astechnology.tech/}. [Accessed via an indexed copy: Dec. 29, 2026].
+
+\bibitem{mongo}
+MongoDB, \textquotedblleft Transactions,\textquotedblright{} \emph{MongoDB Database Manual}. [Online]. Available: \url{https://www.mongodb.com/docs/manual/core/transactions/}. [Accessed: Dec. 29, 2026].
+
+\bibitem{ifpug}
+International Function Point Users Group, \textquotedblleft Function Point Analysis,\textquotedblright{} IFPUG Standards. [Online]. Available: \url{https://ifpug.org/ifpug-standards/fpa}. [Accessed: Dec. 30, 2026].
+
+\bibitem{fpweights}
+R. Meli and L. Santillo, \textquotedblleft Function Point Estimation Methods: A Comparative Overview,\textquotedblright{} FESMA, 1999, Table 1. [Online]. Available: \url{https://www2.seas.gwu.edu/~mlancast/cs254/1999-fesma-fpestmet-en.pdf}. [Accessed: Dec. 30, 2026].
+
+\bibitem{react}
+React, \textquotedblleft Quick Start,\textquotedblright{} \emph{React Documentation}. [Online]. Available: \url{https://react.dev/learn}. [Accessed: Dec. 29, 2026].
+
+\bibitem{express}
+Express.js, \textquotedblleft Routing,\textquotedblright{} \emph{Express.js Guide}. [Online]. Available: \url{https://expressjs.com/en/guide/routing/}. [Accessed: Dec. 29, 2026].
+
+\bibitem{playwright}
+Playwright, \textquotedblleft Installation,\textquotedblright{} \emph{Playwright Documentation}. [Online]. Available: \url{https://playwright.dev/docs/intro}. [Accessed: Dec. 29, 2026].
+
+\end{thebibliography}
+\endgroup
+
+% ===========================================================================
+% Similarity report
+% ===========================================================================
+\frontsection{Plagiarism Report}
+\begin{frontprose}
+\begin{tabular}{@{}l p{.70\linewidth}@{}}
+\textbf{Report title} & \ReportTitle\\[5pt]
+\textbf{Student} & \AuthorName{} (Student ID \StudentID)\\[5pt]
+\textbf{Submission} & \SubmissionDate
+\end{tabular}
+
+Attach the official similarity report for the submitted copy. The practicum template specifies a similarity score below 30\%.
+\end{frontprose}
+
 \end{document}
