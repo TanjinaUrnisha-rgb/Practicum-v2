@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-29",
+  "scope": "Stockroom JavaScript migration and legacy cleanup",
+  "baseCommit": "a2e7750",
+  "revision": "Uncommitted workspace changes",
+  "status": "implemented_and_verified",
+  "runtime": {
+    "node": "22.22.1",
+    "npm": "10.9.4",
+    "mongoAcceptance": "8.0.10",
+    "minimumNodeSmoke": "22.12.0"
+  },
+  "checks": {
+    "architecture": {
+      "passed": true,
+      "sourceFiles": 95,
+      "disallowedBoundaryExamples": 4,
+      "missingImportExamples": 2,
+      "validCssImport": true
+    },
+    "backend": {
+      "passed": 42,
+      "failed": 0,
+      "testFiles": 4
+    },
+    "frontend": {
+      "passed": 9,
+      "failed": 0,
+      "testFiles": 3
+    },
+    "builds": {
+      "nativeBackendStart": true,
+      "frontendVite": true
+    },
+    "database": {
+      "passed": 8,
+      "failed": 0,
+      "disposableReplicaSetPort": 27129,
+      "daemonStopped": true,
+      "applicationDatabaseUsed": false,
+      "temporaryStorageDrive": "D:",
+      "temporaryDirectoriesReclaimed": true,
+      "cases": [
+        "persistent retry after connection restart",
+        "last-unit concurrency",
+        "simultaneous posting deduplication",
+        "late-write transaction rollback",
+        "competing receipts",
+        "competing returns and cost restoration",
+        "restore records and image bytes",
+        "persisted invoice and authentication after actual API process restart"
+      ],
+      "cliCompatibility": {
+        "passed": true,
+        "originalBackupSchemaVersion": 1,
+        "setupAndProvisionViaNpm": true,
+        "restoredStockInvoicesAndImages": true,
+        "revokedRestoredSessions": true
+      }
+    },
+    "browser": {
+      "passed": 18,
+      "failed": 0,
+      "desktopChromium": 9,
+      "mobileChromium": 9,
+      "apiPort": 4111,
+      "frontendPort": 5175,
+      "cases": [
+        "product filters and viewport fit",
+        "sale issue invoice popup and payment",
+        "purchase receipt and linked reversal",
+        "clerk access restrictions",
+        "CSV import and report export",
+        "customer return and reviewed stock count",
+        "discard superseded import preview",
+        "retain workspace after failed logout",
+        "ignore older workspace refresh response"
+      ]
+    },
+    "startup": {
+      "node": "22.12.0",
+      "powerShellDemo": true,
+      "proxiedSignIn": true,
+      "backendWatchReload": true,
+      "backendNpmStartDeferred": true,
+      "ctrlCStoppedBothWatchProcesses": true,
+      "rootNpmDemo": true,
+      "rootNpmDevDeferred": true
+    },
+    "whitespace": {
+      "gitDiffCheck": true
+    },
+    "cleanSourceCopy": {
+      "lockfileInstalls": 3,
+      "verify": true,
+      "browser": true,
+      "database": true,
+      "oldBackendBuildOutputPresent": false
+    },
+    "apiComparison": {
+      "managerAndClerkResponseKeys": true,
+      "cookieAttributes": true,
+      "documentValidation": true,
+      "stockCsv": true
+    },
+    "legacyCleanup": {
+      "packageLockReinstalls": [
+        "backend",
+        "frontend"
+      ],
+      "historicalDocs": "docs/history",
+      "retiredBackendBuildArchived": true,
+      "oldTestOutputArchived": true,
+      "projectOwnedTypeScriptFiles": 0,
+      "retiredCompilerAndRunnerInstalled": false,
+      "documentationLinksResolved": true
+    }
+  },
+  "commands": [
+    "npm ci at the root and in backend/frontend",
+    "npm run verify",
+    "npm run test:browser",
+    "npm run test:database with disposable MongoDB storage on D:",
+    "Windows launch, watch reload and Ctrl+C smoke checks on Node 22.12.0"
+  ],
+  "compatibilityDecisions": [
+    "Retain bearer/refresh authentication protocol with JOSE",
+    "Retain atomic posting and durable idempotency keys",
+    "Retain record envelopes and legacy metadata",
+    "Keep in-memory pagination within direct resource reads",
+    "Keep preliminary document-kind authorization before stored retry replay",
+    "Do not delete sessions or request history without a retention policy"
+  ],
+  "delivery": {
+    "demoUrl": "http://127.0.0.1:5174",
+    "demoApiPort": 4100,
+    "sampleDataTemporary": true,
+    "operationalDatabaseProvisioned": false,
+    "deploymentPerformed": false,
+    "conditionalExtensionsImplemented": false
+  },
+  "artifacts": {
+    "browserFailureEvidence": "artifacts/browser-results",
+    "databaseFailureEvidence": "artifacts/mongo-test-failure",
+    "successfulDatabaseRunStorage": "OS temporary directory reclaimed after exit"
+  },
+  "historicalEvidence": {
+    "date": "2026-12-20",
+    "cleanCopy": {
+      "lockfileInstalls": 3,
+      "verify": true,
+      "deferredStartup": true,
+      "demoStartup": true,
+      "compiledFrontend": true,
+      "proxiedDemoSignIn": true
+    },
+    "busyPortRejected": true,
+    "cleanup": {
+      "archivedMigrationDocuments": 3,
+      "archivedDatabaseRuns": 2,
+      "archivedDatabaseBytes": 434152903,
+      "sourceCheckpointFiles": 97
+    }
+  }
+}

@@ -1,0 +1,124 @@
+\chapter{System Analysis}
+\label{ch:analysis}
+
+Chapter~\ref{ch:requirements} says what a clerk, manager, or administrator can ask the application to do. This chapter explains how those actions progress once they have started. The analysis follows a receipt, sale, return and count from the staff action to the recorded outcome. It then examines who owns each handoff and which entities retain the history. This order is useful because it introduces the rule before asking the reader to interpret the stored data.
+
+\section{Software Analysis Pattern}
+
+Stockroom separates recording a business event from changing the quantity of a product. A draft document describes what staff propose to do. An allowed transition changes the document state. A successful physical change records a movement, which remains linked to the affected product and the source line. The request is checked at the API, the feature service applies the business rule, and the storage adapter commits the related writes. In persistent operation, MongoDB provides the transaction boundary \cite{mongo}.
+
+C3--C6 illustrates why this structure matters. Receiving six accepted boxes yields six physically present. Reserving four leaves six physically present and two available. Issuing the four reduces the physical quantity to two and releases the reservation. Returning one usable box raises the physical quantity to three. At every step the relation is
+\[
+  \text{Available quantity} = \text{Physical quantity} - \text{Reserved quantity}.
+\]
+A reservation affects availability without becoming a movement. A source document provides the reason and history when a physical change does occur.
+
+The purchase and sale cases use the same general pattern with different sources. A posting service receives a proposed action against a document, checks the actor and the current business state, and returns either the saved result or a reason for refusal. In a receipt, the current order provides the limit. In a sale, physical stock and any reservation determine whether the issue is eligible. In a return, the issued line and earlier returns provide the limit. Working with the team taught me to make those checks part of the operation that changes the records. The posting service therefore reads the current product and document state when it validates the action.
+
+\section{Activity Diagrams}
+
+The diagrams below follow one staff workflow at a time. A filled dot starts the activity, a rounded rectangle marks an action, a diamond tests a condition, and a ringed dot ends the path. The arrows show the order of actions. A rejected path leaves stock unchanged unless the diagram shows a separately authorized operation.
+
+\subsection{Goods Receipt Workflow Activity Diagram}
+
+At C2 a manager confirms the purchase. C3 starts when goods arrive. The manager enters what was accepted and what was rejected. The API checks the source order, product and cumulative accepted quantity. A changed unit cost also requires an explanation. In the case, six accepted units enter stock and the order remains open for four. A later attempt to receive five more is rejected.
+
+\fixeddiagramfigure[.75]{receiving-activity}{Goods receipt and its rejection path}{fig:receipt-activity}
+
+Figure~\ref{fig:receipt-activity} separates order eligibility, the outstanding quantity, and an explained cost difference. Those decisions can fail for different reasons and should give the manager a useful response. An accepted receipt has two valid completion paths. It can complete the purchase, or leave an outstanding commitment for another delivery. In the example the order remains open. A rejected item can be included on the receipt as evidence of what arrived without being recorded as usable stock.
+
+\subsection{Sales Reservation and Issue Workflow Activity Diagram}
+
+Confirmation at C4 reserves stock. Issue at C5 validates the order and stock again, releases the reservation, and records the physical movement and invoice. Staff can also issue an eligible draft directly or cancel an unissued confirmed sale to release its hold.
+
+\fixeddiagramfigure{sales-activity}{Sales activity from a draft to reservation, issue, or cancellation}{fig:sales-activity}
+
+Figure~\ref{fig:sale-states} isolates the allowed state changes. A later return is linked to the issued document and preserves the original invoice.
+
+\fixeddiagramfigure{sales-states}{Sales order states and their stock effects}{fig:sale-states}
+
+The times at which the warehouse and sales desk act may differ. If they wait to dispatch, a confirmed reservation protects the units in the meantime. If they issue immediately, the service checks what is available without first requiring a separate visible confirmation. At C4 the held amount explains why a colleague can sell only two. At C5 the same availability is explained by a different physical balance, with no hold remaining. The invoice records the issued quantities and pricing used at that point.
+
+\subsection{Customer Return Workflow Activity Diagram}
+
+At C6 the manager selects the issued sale and the original line. The API checks what is still eligible to return and allocates the linked amounts. The return posts under either disposition. A restocked unit creates a positive movement using the applicable original issue cost. A discarding disposition leaves usable quantity unchanged. An actual refund belongs to a later settlement.
+
+\fixeddiagramfigure{returns-activity}{Customer return eligibility and disposition}{fig:returns-activity}
+
+The source-line link is needed because current product price and carrying value may differ from the earlier sale. Return eligibility and the applicable value come from that earlier issue and its previous returns. A discard and a restock each create a posted return. The usable balance differs between them. A supplier return also links to a prior line, in that case from the posted receipt, and involves stock leaving rather than coming back into inventory. Chapter~\ref{ch:design} shows how these alternatives are represented by the document kind and source fields.
+
+\subsection{Inventory Count Workflow Activity Diagram}
+
+The manager records an observed quantity against the stock revision captured when the count began. The API checks that revision on posting. Stock or reservation activity can invalidate it, leading to a new count. At C7 the snapshot remains current and three units are counted. A matching count posts without an extra movement. A valid discrepancy would record an adjustment.
+
+\fixeddiagramfigure{count-activity}{Stock count review and adjustment decision}{fig:count-activity}
+
+A snapshot makes a count reviewable. If another colleague changes the same product after the snapshot, the manager cannot know from the observed number alone what period it reflects. The revision guard makes that uncertainty explicit. With a fresh snapshot, the manager can either post a difference or record that the observed amount matches. The latter was the outcome in C7. It adds evidence of the review without duplicating the physical movement already recorded by the return.
+
+\subsection{User \& System Access Control}
+
+The API checks credentials at sign-in and checks the session and permission again for protected operations. The access activity shows a failed sign-in and a blocked protected action. Figure~\ref{fig:session-lifecycle} follows the resulting session through ordinary use, renewal, and termination. A clerk's active session can still lack permission to post the count in C7.
+
+\fixeddiagramfigure{access-activity}{Sign-in and protected actions}{fig:access-activity}
+
+\fixeddiagramfigure{session-lifecycle}{Staff session lifecycle, renewal, and logout}{fig:session-lifecycle}
+
+\reporttopic{Recording a payment or refund.} An invoice answers what was issued. A settlement answers what money actually moved. Figure~\ref{fig:settlement-activity} shows why the request must identify an eligible source, direction, method and amount. The current unpaid or refundable balance is part of validation. The staff role determines which direction may be posted. A credit affects obligations and can exist before an actual refund is entered.
+
+\fixeddiagramfigure{settlement-activity}{Settlement eligibility, posting and balance review}{fig:settlement-activity}
+
+\reporttopic{Reviewing and committing an import.} Figure~\ref{fig:import-activity} illustrates another distinction between a preparatory action and a durable result. Preview reports what the application can accept from the CSV. A later commit rechecks the data because the catalogue or opening balance may have changed after the preview. A catalogue import changes product information. Opening stock is posted as an inventory operation so its quantity still has a source in the ledger.
+
+\fixeddiagramfigure{import-activity}{Administrator preview and commit workflow for CSV imports}{fig:import-activity}
+
+\section{Swim-lane Diagrams}
+
+The lanes identify who performs each step. Staff provide a reason or business decision through the screen. The API owns validation and the decision to post. The database supplies the current records and persists the outcome. Where a handoff crosses a lane, the arrow points to the next responsible participant.
+
+The movement of an arrow between lanes marks a handoff. For example, a manager declares how many units were accepted, the API decides whether the order and quantity permit a post, and the storage operation makes the resulting records durable. The staff member reviews the response rather than assuming that entering the quantity completed the change. In a sale these responsibilities repeat when the order is issued. The first handoff reserves stock. The later one creates the physical change and invoice.
+
+\subsection{Sales Reservation and Issue Swim-lane Diagram}
+
+\begin{figuregroup}
+Staff confirm the draft and review the available quantity. At C5 the API checks the current sale, records the stock movement and invoice, and clears the reservation within one transaction. The interface displays the invoice when posting succeeds.
+\fixeddiagramfigure[.67]{sales-swimlane}{Staff, API, and storage responsibilities in sales confirmation and issue}{fig:sales-swimlane}
+
+The saved sale state and product position determine whether the API accepts issue. Staff can compare the reservation shown before posting with the released hold and issued invoice shown after posting.
+\end{figuregroup}
+
+\subsection{Goods Receipt Workflow Swim-lane Diagram}
+
+\begin{figuregroup}
+The manager supplies the receipt quantities. The API reads the current order progress and product status, then compares the proposed accepted quantity with the amount still outstanding. At C3 the posting saves the receipt, movement, order progress, and updated balance together.
+\fixeddiagramfigure[.67]{receipt-swimlane}{Goods receipt responsibilities and review outcomes}{fig:receipt-swimlane}
+
+The manager can inspect the receipt and the still-open order after posting. A rejected request leaves the accepted quantity unchanged and provides a reason staff can act on.
+\end{figuregroup}
+
+\subsection{Customer Return Workflow (Swim-lane)}
+
+The manager provides the source sale line and decides whether the returned item is usable. The API reads the eligible quantity and previous posted returns, then calculates the original value to carry over. The database records a return and, for restock, a movement. Staff can review the credit without assuming that any cash refund has been paid.
+
+\fixeddiagramfigure{return-swimlane}{Customer return responsibilities and posting records}{fig:return-swimlane}
+
+\reporttopic{Count and reconciliation handoff.} A count starts with a stored position and proceeds through a staff review. Figure~\ref{fig:count-swimlane} shows where the API compares the revision, when a discrepancy can become a movement, and how the manager checks the resulting position. This lane complements the activity view. The timing of the handoff is important because the manager's count can become stale while other staff continue processing sales or receipts.
+
+\fixeddiagramfigure{count-swimlane}{Manager, API and database responsibilities for count and reconciliation}{fig:count-swimlane}
+
+\reporttopic{Posting, repeated requests, and rollback.} Figure~\ref{fig:posting-swimlane} shows the shared posting logic. When an eligible request is repeated with matching details, the API returns the saved result. A key reused with changed details produces a conflict. A failed transaction leaves no partial posting. Chapter~\ref{ch:testing} checks replay at C3 and rollback in persistent storage.
+
+\fixeddiagramfigure{posting-swimlane}{Shared posting responsibilities and retry outcomes}{fig:posting-swimlane}
+
+\section{Class Diagram}
+
+Figure~\ref{fig:domain-model} brings together the objects introduced in the workflows. Its centre is the inventory document and its lines. Each line names the affected product and carries the quantity and value used for posting. It can give rise to a movement when the operation changes physical stock. A party can be reused across documents, and a product can be reused across purchasing, sales, returns, and counts. The invoice created on issue retains the original business details and line values for later review.
+
+\landscapediagram{domain-model}{Stockroom class model for inventory, transactions and operational support}{fig:domain-model}
+
+The upper row shows how purchase orders, receipts, sales, returns, counts, and settlements specialize the same document concept. A receipt uses the outstanding commitment on its source order. A return checks the original line and quantity. A count uses the saved stock revision, and a settlement validates an eligible amount against its source. The shared document fields make common tasks such as recording state and checking a revision possible, while the six kinds make their different decisions visible.
+
+The lower part shows how posting depends on current staff access and supporting records. A staff account can have multiple sessions. When staff repeat a matching request, a stored result allows the posting service to retrieve the outcome. The service can also allocate a document number and record an audit entry. Reconciliation reads movement history after posting so managers can check the stock balances they see in the workspace.
+
+The class diagram models responsibilities that JavaScript service functions implement. Chapter~\ref{ch:design} shows how MongoDB stores the corresponding references and embedded records.
+
+Working through these models helped me frame my backend contribution. I checked input format before processing and consulted current records to determine whether an order, count, or return was eligible. The diagrams make that boundary visible to other team members and provide a route from a screen problem to the part of the implementation that can explain it.

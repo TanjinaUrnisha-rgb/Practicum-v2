@@ -1,0 +1,91 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+I completed my practicum as an \PlacementRole{} in the \PlacementDepartment{} at \HostOrganization{} from \PlacementPeriod. I worked on Stockroom, a web-based system that helps staff receive, reserve, issue, return, and count inventory at a single location. I contributed to product records, the backend API, the database structure, and the handling of stock transactions. I worked with the team on integration and used sample data to check the results.
+
+\section{Background of the Study}
+
+The same stock item can have different quantities that are all correct. An order for ten units represents a purchase commitment. A delivery of seven may add only six usable units if one is rejected. After a clerk reserves four of the six, two are available for another sale even though all six are still physically present. Staff can work from the wrong figure if a system treats every event as an update to one quantity.
+
+Stockroom represents these events as documents. A purchase order records the commitment, a goods receipt records what arrived, and a sale records the reservation or issue. A movement records a physical stock change and identifies the document that caused it \cite{stockroom}. That connection is central to my work. When a displayed quantity looked wrong, the problem could be a bad source document, a missed validation rule, or a database change that did not complete as intended.
+
+The project covers a small, single-location operation with whole-unit stock and staff-recorded payments. It includes purchasing, sales, returns, counts, and reconciliation, which compares stored balances with their recorded history. A storage box, \texttt{PRAC-001}, provides a running example. Its records were generated in the demonstration environment for this report.
+
+The decisions above can be seen in everyday staff work. A manager who sees an open order needs to know whether part of it has already arrived. A clerk looking at a shelf quantity needs to know whether some of it is committed to another order. A person investigating a missing item needs a record of why it was moved and when. If these questions are answered from different sources, the people involved may be looking at facts from different points in time. Stockroom brings the staff actions and their recorded results into a common workspace while still showing which state the quantity describes.
+
+The report follows the storage box from zero stock through purchase, partial receipt, reservation, issue, return, and a matching count. The same sequence links the staff requirements in Chapter~\ref{ch:requirements} to the records and interfaces in Chapter~\ref{ch:design}.
+
+\section{Source of the Report}
+
+This report was prepared for the Bachelor of Computer Science and Engineering practicum at IUBAT. My account provides the basis for the placement role, responsibilities, activities, and reflection. The Stockroom repository and verification record establish the system's implemented scope and the behavior that was tested \cite{stockroom,verification}. The running example comes from a separate recorded demonstration walkthrough. Planning costs and effort are estimates. The host's publicly described services provide context for Chapter~\ref{ch:placement} \cite{astech}.
+
+\section{Methodology}
+
+I approached the placement through process review, development, integration, and verification. I studied how staff used inventory information and used that work to identify which changes required a document, what the system needed to validate, and how staff should see the result. The report draws on the following primary and secondary sources.
+
+For each staff action, I identified the form input, the validation the API performs, and the records available after posting. The report demonstration uses a single SKU and linked document numbers so the figures and the results can be compared directly. The automated verification records the outcomes of concurrent requests, retries, and interrupted writes.
+
+\subsection{Primary Sources}
+
+\begin{itemize}
+  \item My review of inventory tasks and requirements at the start of the placement.
+  \item My work on the backend API, product records, data structure, stock tracking, and inventory transactions.
+  \item Integration and functional checks carried out with the team using sample records.
+  \item The executed HTTP demonstration for this report, including the product balances and interface captures explained in Chapter~\ref{ch:testing}.
+\end{itemize}
+
+\subsection{Secondary Sources}
+
+I used the project repository and verification notes to check how the completed system behaves \cite{stockroom,verification}. Technical references explain the use of database transactions, the web framework, testing, and function point estimation in the relevant chapters. The host description and address in Chapter~\ref{ch:placement} use the organization's published account \cite{astech}.
+
+\Needspace{10\baselineskip}
+\section{Objectives}
+
+The main objective concerns the accuracy and traceability of stock. The specific objectives explain how requirements, backend contribution, integration and verification support that goal. Keeping them separate gives the conclusion something concrete to evaluate: whether the system can explain a quantity through the documents and checks described in the intervening chapters.
+
+\subsection{Broad Objective}
+
+To contribute to a web-based inventory system in which staff can trace changes in stock to their source documents and verify that physical, reserved, and available quantities remain consistent.
+
+\subsection{Specific Objectives}
+
+\begin{enumerate}
+  \item \textbf{O1.} Identify staff needs and define verifiable requirements for catalogue, purchasing, sales, returns, stock counts, and reconciliation.
+  \item \textbf{O2.} Contribute to backend services and database records that preserve product balances, links between documents, and movement history.
+  \item \textbf{O3.} Integrate and check the principal staff workflows with the team, including permission, validation, retry, and stock-consistency behavior.
+  \item \textbf{O4.} Document an end-to-end demonstration, the limits of the verification, and what a pilot would have to establish.
+\end{enumerate}
+
+\Needspace{7\baselineskip}
+\section{Process Model}
+
+The placement work developed iteratively. A workflow could be reviewed and checked before every feature was ready. For example, receiving could be exercised once products, a supplier, and a purchase order were available. Issuing a sale then added a different set of checks for reservations, an invoice, and the remaining stock. I could take observations from one workflow into the next development and testing cycle.
+
+\begin{figuregroup}
+\fixeddiagramfigure[.41]{iterative-development}{Iterative development process used for the practicum}{fig:iteration}
+
+Figure~\ref{fig:iteration} shows the development cycle I used during the practicum. Figure~\ref{fig:stock-check} illustrates its application to a question from my backend work. What should staff see after a sale is confirmed and the units have yet to leave stock? I started from the staff task, checked the rule that reserves available units at confirmation, and then compared the recorded hold with the available quantity. If the figures disagreed, I could retrace the calculation and repeat the check with the same input.
+
+\fixeddiagramfigure[.38]{case-journey}{Applying the practicum development cycle to a stock accuracy check}{fig:stock-check}
+\end{figuregroup}
+
+\clearpage
+\section{Feasibility Study}
+
+The feasibility assessment examined the technical requirements for running Stockroom, the expected costs of operating it, and the procedures staff would need for receiving, sales, and stock review.
+
+\subsection{Technical Feasibility}
+
+The application uses a JavaScript stack with React, Node.js, Express, and MongoDB. The demonstration profile can run locally with generated records. The persistent profile requires a MongoDB replica set and a prepared database. The project verification includes isolated replica-set runs, so the team could check both ordinary browser behavior and the database transaction path \cite{verification}.
+
+\subsection{Economic Feasibility}
+
+The project used open-source components and existing development equipment. An operational installation requires hosting, backups, preparation of opening records, and staff support. Chapter~\ref{ch:planning} estimates these costs for a pilot using stated allowances.
+
+\subsection{Operational Feasibility}
+
+Staff can use familiar tasks such as receiving a delivery, reserving a sale, or reviewing a count. To adopt the system, an organization would need reliable opening stock, named staff accounts, clear authority to post adjustments, and a recovery procedure. A pilot could check whether the people carrying out those duties understand the difference between a draft, a reservation, and a posted movement.
+
+\section{Structure of the Report}
+
+Chapter~\ref{ch:placement} describes the host and my assignment. Chapters~\ref{ch:requirements} and \ref{ch:analysis} explain staff needs and workflow decisions. Chapters~\ref{ch:management} and \ref{ch:planning} cover risks and the planning estimate. Chapter~\ref{ch:design} presents data flows, database design, and the interface. Chapter~\ref{ch:testing} presents verification and demonstration evidence. Chapters~\ref{ch:ethics} and \ref{ch:conclusion} discuss responsible operation, the project outcome, and what I learned.

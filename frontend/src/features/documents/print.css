@@ -1,0 +1,142 @@
+.print-view {
+  max-width: 850px;
+  margin: 35px auto;
+  background: white;
+  padding: 50px;
+  border: 1px solid var(--border);
+}
+.print-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+.print-brand {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--green);
+  padding-bottom: 20px;
+}
+.print-brand h1 {
+  margin-bottom: 0;
+}
+.print-brand > div:last-child {
+  text-align: right;
+}
+.print-brand strong {
+  font-size: 18px;
+}
+.print-brand p {
+  font-size: 11px;
+}
+.print-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  padding: 35px 0;
+}
+.print-parties strong {
+  display: block;
+  margin: 10px 0;
+}
+.print-parties small {
+  font-size: 9px;
+  color: #9aa889;
+}
+.print-parties p {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.print-total {
+  display: flex;
+  gap: 40px;
+  justify-content: flex-end;
+  padding: 25px 0;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+.print-total strong {
+  font-size: 25px;
+}
+.print-total span {
+  font-size: 12px;
+}
+.print-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 25px;
+  margin-top: 50px;
+}
+.print-footer p {
+  font-size: 11px;
+}
+.print-footer small {
+  color: #9ca98f;
+}
+@media (max-width: 760px) {
+  .print-view {
+    padding: 24px;
+    margin: 15px;
+    border: 0;
+  }
+  .print-view table {
+    min-width: 0;
+  }
+  .print-view th,
+  .print-view td {
+    font-size: 9px;
+    padding: 8px;
+  }
+  .print-brand {
+    gap: 15px;
+  }
+  .print-brand h1 {
+    font-size: 26px;
+  }
+  .print-parties {
+    gap: 20px;
+  }
+}
+@media print {
+  body {
+    background: white;
+    color: #222;
+  }
+  .print-controls,
+  .app-shell,
+  .toast {
+    display: none !important;
+  }
+  .print-view {
+    margin: 0;
+    max-width: none;
+    padding: 10mm;
+    border: 0;
+  }
+  .print-view table {
+    min-width: 0;
+  }
+  .print-view th,
+  .print-view td {
+    padding: 10px 7px;
+    font-size: 10px;
+  }
+  .demo-banner {
+    font-size: 9px;
+    background: none;
+    color: #555;
+    border-bottom: 1px solid #ddd;
+    height: auto;
+    padding: 5px;
+  }
+  .print-footer {
+    margin-top: 30px;
+  }
+  .print-brand,
+  .print-parties,
+  table tr {
+    break-inside: avoid;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

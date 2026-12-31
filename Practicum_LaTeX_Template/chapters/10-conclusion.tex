@@ -1,0 +1,37 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+The practicum addressed how staff can trace a stock balance through several inventory actions. This chapter summarizes the result, evaluates it against the objectives in Chapter~\ref{ch:introduction}, and reflects on my contribution and learning.
+
+\section{Overview of the Project}
+
+Stockroom supports catalogue management, receiving, reservations, sales, returns and inventory review in a single-location staff workspace. The demonstrated history explains three usable boxes as six received, four issued and one returned. The final count and reconciliation agreed with the movement history.
+
+The requirements and workflow sections address O1 through staff needs, acceptance conditions and sample scenarios. The design addresses O2 by showing how documents, embedded lines, stock and movement evidence fit together. The integration and controlled verification in Chapter~\ref{ch:testing} address O3. The walkthrough and operating limitations address O4 and give a concrete starting point for a later pilot.
+
+\section{Benefits of the Proposed System}
+
+\begin{itemize}
+  \item Staff can distinguish a purchase commitment from units actually received and a reservation from goods physically issued.
+  \item Managers can trace a stock discrepancy to its source document and compare the ledger with the current balance.
+  \item A repeated posting request can return its original outcome. A failed multi-record operation can roll back before presenting a successful result.
+  \item Role controls keep sensitive information within permitted views while ordinary sales work remains accessible to staff.
+\end{itemize}
+
+The clearest demonstrated benefit is traceability. At C5 the sale, invoice, and movement record the same issue. The return links to the original sale, and the final count records the manager's review without creating a stock adjustment.
+
+\section{Limitations}
+
+Stockroom covers a single location, whole-unit products, full sales-order issue, and manual settlement entry. Multi-location transfers and payment-service integration are possible extensions. The evaluation used generated records and isolated test environments. Operational acceptance, production throughput, availability, and accessibility conformance remain subjects for field evaluation.
+
+\section{Value of the Practicum}
+
+I began by tracing how staff decisions became inventory records. My work on APIs and database structure showed why correctness has to be checked at more than one stage. I had to consider what someone typed, whether the action was allowed, what was stored, and what another team member would see afterward. Validating a final balance alone could hide a reservation or missing history.
+
+My principal challenge was keeping quantities consistent when a transaction changed several records. Sample receiving and sales checks helped me trace a balance back to the first point at which it could become wrong. Working with the team on integration made it easier to describe which layer was responsible for a decision and what outcome the other modules needed to display. The placement developed my practical skills in API integration, data modelling, debugging, version control, and collaborative verification.
+
+I gained a clearer understanding of why a backend change should be checked from the user's next action as well as from the test that exercises it directly. A good result has to be visible and understandable to someone who did not write the service. For my future work, I would begin a new inventory feature by identifying the source of its quantities, the role entitled to change them, and the evidence that will let a teammate review the result after posting.
+
+\section{Future Work}
+
+A supervised pilot should begin with approved data and named roles and repeat the stock walkthrough with real operating procedures. The pilot can measure the time required to trace discrepancies, where staff misunderstand stock actions, and whether recovery procedures are practical. Based on the evidence, the team could prioritize support for multiple locations, partial dispatch, or changes to usability, accessibility and performance. Each change would need to preserve the links between source documents, movements, and balances.

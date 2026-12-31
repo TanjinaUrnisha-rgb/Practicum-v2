@@ -1,0 +1,30 @@
+\chapter{Ethical Considerations}
+\label{ch:ethics}
+
+Inventory decisions can affect staff, customers and suppliers even though the system is used internally. An incorrect available quantity can lead someone to promise goods already reserved. A shared login can obscure who made a correction. An exported report can expose information that people do not normally need for their work. These examples make the project's ethical concerns concrete. They also connect them to decisions made in requirements and in the design of the underlying records.
+
+\section{Ethical Considerations in Software Development}
+
+\reporttopic{Privacy and role access.} Stockroom can contain staff accounts, supplier and customer contacts, product cost, and payment references. These data serve different duties. The API restricts access and withholds cost information from clerks. The report uses generated records so a reader can inspect the workflow without seeing operational customer or supplier data.
+
+\reporttopic{Accountability.} A movement keeps a reference to the action and document that caused it. This matters when someone challenges a balance or attributes a change to another staff member. At C7 the manager can trace the remaining quantity through the receipt, sale, and return. Named staff accounts and a documented review procedure establish responsibility for corrections.
+
+\reporttopic{Care with corrections and settlements.} A stale count cannot be treated as an instruction to overwrite newer activity. A discrepancy deserves investigation of timing, damage, misplaced units or data entry before a correction. An issued invoice retains its values, and a later return or refund is represented separately.
+
+\reporttopic{Backup, exports and disclosure.} Backups and reports may contain information from several roles. The application validates material before restoring it and revokes restored sessions. A deploying organization would need to approve where copies are stored, who can access them, and the retention policy. Screenshots and shared exports should use only the data required for their purpose.
+
+For a discrepancy, the responsible manager can trace the movement history, record the explanation, and obtain approval for any corrective posting. The record provides evidence for each step of that review.
+
+\section{Sustainability}
+
+For the practicum, economic sustainability concerns operating and maintenance effort. Social sustainability concerns how staff share information, understand responsibilities, and communicate with customers and suppliers.
+
+\subsection{Economic Sustainability}
+
+Open-source tooling makes local development possible without a commercial application licence. Ongoing costs remain for hosting, backup, staff training and changes to the implementation. The estimate in Chapter~\ref{ch:planning} gives one planning baseline. Time saved in purchasing or reconciliation is a possible benefit to check during a pilot, with actual deployment and support costs as context.
+
+A maintainer must manage staff access, rehearse database recovery, and test changes that affect shared workflows. Version control, setup instructions, and repeatable test cases support handover. A pilot can compare the time spent on stock checks and handovers with the cost of maintenance and training.
+
+\subsection{Social Sustainability}
+
+A shared view of availability can help staff avoid promising stock already committed to a sale. Linked records also give a manager a way to explain a discrepancy without relying on memory or informal handover. Staff training should explain the difference between a commitment, receipt, reservation, issue and settlement. A pilot should involve the people who perform these tasks and review the interface with different roles and devices. Handover documentation and a restore rehearsal would help another team member maintain the workflow responsibly.

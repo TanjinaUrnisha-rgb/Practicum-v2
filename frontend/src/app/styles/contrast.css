@@ -1,0 +1,122 @@
+/* Readable operational text and stronger contrast on light surfaces. */
+:root {
+  --muted: #68766c;
+}
+.nav-link {
+  font-size: 12px;
+  color: #637258;
+}
+.nav-label {
+  font-size: 9px;
+  color: #68785b;
+}
+.business-switch strong,
+.sidebar-bottom strong {
+  font-size: 11px;
+}
+.business-switch small,
+.sidebar-bottom small {
+  font-size: 10px;
+  color: #68785b;
+}
+.stat-top {
+  font-size: 11px;
+  color: #66745e;
+}
+.stat-card small,
+.section-heading p,
+.attention-row small,
+.activity-row small,
+.chart-top > span,
+.chart-legend,
+.chart-column > small,
+.trend-footer,
+.product-cell small,
+.toolbar-note,
+.pager,
+.page-footnote,
+.breadcrumb > span,
+.today-label,
+.app-footer,
+.mini-summary,
+.detail-top,
+.detail-meta > div > span,
+.field > small,
+.product-detail-hero small {
+  color: #6b795f;
+}
+.section-heading h2 {
+  font-size: 16px;
+}
+.attention-row strong,
+.activity-row strong,
+.product-cell strong,
+td strong {
+  font-size: 12px;
+}
+.attention-row small,
+.activity-row small,
+.product-cell small,
+.stat-card small,
+.section-heading p,
+.trend-footer,
+.pager,
+.page-footnote {
+  font-size: 10px;
+}
+.badge {
+  font-size: 10px;
+}
+.badge.success {
+  color: #47653f;
+}
+.badge.warning {
+  color: #80621f;
+}
+.badge.danger {
+  color: #984b38;
+}
+.badge.neutral {
+  color: #5d7050;
+}
+th {
+  font-size: 11px;
+  color: #68785b;
+}
+td {
+  font-size: 12px;
+  color: #536846;
+}
+td .block {
+  font-size: 10px;
+}
+.field {
+  font-size: 12px;
+  color: #526547;
+}
+.field input,
+.field select,
+.field textarea {
+  font-size: 13px;
+}
+.eyebrow {
+  color: #687856;
+}
+.quick-links a,
+.quick-note {
+  color: #586d41;
+}
+.quick-panel > p {
+  color: #64774e;
+  font-size: 12px;
+}
+.quick-panel .eyebrow {
+  color: #64774e;
+}
+.panel-footer-link {
+  font-size: 11px;
+  color: #536c40;
+}
+.attention-row .badge {
+  font-size: 9px;
+}

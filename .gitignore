@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+uploads/
+backups/
+artifacts/
+test-results/
+playwright-report/
+*.log
+*.tsbuildinfo
+.local-mongodb/
+
+# Local output and tool caches
+/out/
+/.vscode/
+.cache/
+coverage/
+
+# LaTeX auxiliary files
+Practicum_LaTeX_Template/**/*.aux
+Practicum_LaTeX_Template/**/*.fls
+Practicum_LaTeX_Template/**/*.fdb_latexmk
+Practicum_LaTeX_Template/**/*.synctex.gz
+Practicum_LaTeX_Template/**/*.toc
+Practicum_LaTeX_Template/**/*.lof
+Practicum_LaTeX_Template/**/*.lot
+Practicum_LaTeX_Template/**/*.out

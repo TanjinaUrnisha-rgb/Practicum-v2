@@ -1,0 +1,80 @@
+\chapter{Project Management}
+\label{ch:management}
+
+During verification I needed to consider the outcomes a staff member might see after a timeout, a competing sale, or a failed write. This chapter records a retrospective risk assessment of Stockroom and proposes controls and follow-up responsibilities.
+
+The register covers three inventory failure modes. A balance can become stale during concurrent work, a lost reply can prompt a duplicate posting, and a restored database can contain inconsistent stock and movements. Configuration, authorization, and handover also affect the controls selected for the project.
+
+\section{Risk Identification}
+
+\begin{longtable}{@{}P{.11\linewidth}P{.27\linewidth}P{.53\linewidth}@{}}
+\caption{Risk identification}\label{tab:risk-id}\\
+\toprule ID & Risk & Effect on the project or staff work\\\midrule\endfirsthead
+\toprule ID & Risk & Effect on the project or staff work\\\midrule\endhead
+\bottomrule\endlastfoot
+R01 & Conflicting stock updates & Sales may claim the same last unit, or competing receipts may exceed an order.\\
+R02 & Duplicate posting & A retry or double submission may write a movement or invoice twice.\\
+R03 & Incorrect permissions & Staff may receive restricted values or attempt a manager-only change.\\
+R04 & Stale counts or drafts & A count may use a position that changed after the review began.\\
+R05 & Persistent setup failure & An incomplete database configuration can prevent transactional workflow or recovery checks.\\
+R06 & Invalid source or import data & Product records and inventory documents may refer to ineligible values or links.\\
+R07 & Scope growth & Additional locations or payment integration may delay verification of central workflows.\\
+R08 & Unusable backup & Recovery may restore inconsistent balances, missing media, or broken references.\\
+\end{longtable}
+
+\section{Risk Analysis}
+
+I used a qualitative likelihood and impact scale, from 1 for low to 3 for high. The product of likelihood and impact ranks the risks for planning. R01 receives the highest score because it directly affects the stock accuracy objective. R02, R03, R04 and R08 have significant consequences and can be checked with representative cases.
+
+\begin{table}[htbp]
+\centering
+\caption{Risk analysis and response priority}
+\label{tab:risk-score}
+\begin{tabular}{@{}lccclP{.43\linewidth}@{}}
+\toprule ID & L & I & Score & Rating & Assessment basis\\\midrule
+R01 & 3 & 3 & 9 & High & Staff may act on the same SKU at the same time.\\
+R02 & 2 & 3 & 6 & High & A successful response may be delayed or lost.\\
+R03 & 2 & 3 & 6 & High & The workspace has different capabilities by role.\\
+R04 & 3 & 2 & 6 & High & Stock can change while the count is reviewed.\\
+R05 & 2 & 3 & 6 & High & Database verification requires correct setup.\\
+R06 & 2 & 2 & 4 & Moderate & Preview and schema checks catch common errors.\\
+R07 & 3 & 2 & 6 & High & New features add dependencies and test work.\\
+R08 & 2 & 3 & 6 & High & A faulty restore can affect several workflows.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Risk Planning}
+
+The response plan links each risk to a practical action. Most risks can be reduced through validation, focused testing and an explicit handover. Additional feature requests can be deferred until the selected scope is verified.
+
+The response strategy needs to identify when the team can act. A current balance check belongs to the transaction. A role review belongs to the API and should be tested with representative accounts. Changes outside the approved scope belong to a later planning decision. Table~\ref{tab:risk-response} uses the register's same IDs so the reason for each control remains identifiable.
+
+\begin{longtable}{@{}P{.10\linewidth}P{.20\linewidth}P{.61\linewidth}@{}}
+\caption{Risk response planning}\label{tab:risk-response}\\
+\toprule ID & Strategy & Planned response\\\midrule\endfirsthead
+\toprule ID & Strategy & Planned response\\\midrule\endhead
+\bottomrule\endlastfoot
+R01 & Mitigate & Check stock and related source quantities within the posting transaction. Verify the last-unit and competing-receipt cases.\\
+R02 & Mitigate & Require a request key for mutations and preserve the successful result for an eligible replay.\\
+R03 & Mitigate & Check permissions on the server and test both data exposure and write responses by role.\\
+R04 & Mitigate & Compare the captured stock revision at count posting. Guide staff to start a new count if it changed.\\
+R05 & Mitigate & Use documented demo and persistent profiles. Check database initialization and startup before persistent verification.\\
+R06 & Mitigate & Preview imports, recheck accepted data at commit, and validate document sources again at posting.\\
+R07 & Avoid & Defer changes beyond the single-location scope and document their dependencies for a later pilot.\\
+R08 & Mitigate & Restore into an empty isolated target, then review references, media and ledger consistency.\\
+\end{longtable}
+
+\section{RMMM (Risk Mitigation Management and Monitoring) Plan}
+
+The five response cards cover stock conflicts, duplicate posting, permissions, stale counts, and recovery. Each identifies a preventive control, a check, and a response if the check fails. For handover, the maintainer can follow the verification, database, and backup instructions \cite{verification}.
+
+\riskcard{R01. Conflicting stock updates}{Backend contributor checks the available amount and source quantities within the same transaction.}{Run the competing receipt and last-unit sales tests and review reconciliation for the affected SKU.}{Hold further postings against the affected item and compare its source records and movement history before correcting it.}
+
+\riskcard{R02. Duplicate posting}{The API requires a mutation key and records the successful result.}{Replay the C3 receipt and check its movement count. Run the concurrent replay and persistence checks.}{Find the matching request outcome and review the source document before issuing a new request.}
+
+\riskcard{R03. Incorrect permissions}{The API validates both the active session and permissions and filters restricted values.}{Use the clerk account in access tests and inspect responses for manager-only operations and cost fields.}{Suspend affected credentials if needed, recheck role assignment, and repeat both the read and write checks.}
+
+\riskcard{R04. Stale count or draft}{A recorded stock revision is checked when a count posts.}{Change a product balance or reservation after the snapshot and confirm that the saved count is rejected.}{Ask the manager to review current quantities and prepare a new count.}
+
+\riskcard{R08. Unusable backup}{Validate references and inventory history during restore into an empty target.}{Verify the restored records, image bytes and balances in an isolated test.}{Preserve the source backup, investigate the failure and perform a separate validated restore.}

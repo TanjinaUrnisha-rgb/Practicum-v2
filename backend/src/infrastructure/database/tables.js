@@ -1,0 +1,15 @@
+export const tables = [
+  "users",
+  "sessions",
+  "categories",
+  "products",
+  "parties",
+  "settings",
+  "documents",
+  "invoices",
+  "movements",
+  "audit",
+  "requests",
+  "images",
+  "counters",
+];

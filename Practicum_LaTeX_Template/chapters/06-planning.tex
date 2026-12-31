@@ -1,0 +1,243 @@
+\chapter{Project Planning and Scheduling}
+\label{ch:planning}
+
+This chapter answers how much of the system was counted for planning and how that estimate connects to delivery. The starting point is the work a role performs, such as preparing a purchase, reading a balance or posting a sale. The calculation separates inputs, outputs, inquiries and logical data groups. Effort and cost follow only after those groups have been described so a reader can see which project decisions contributed to them.
+
+\section{Function Point Estimation}
+
+The inventory work progressed from review to data and API design, implementation, and verification. This chapter reconstructs a planning estimate around the implemented user-facing scope. It uses a function point approach to show where effort comes from \cite{ifpug}. The project crossed one application boundary: a React interface, Express services and the MongoDB adapter. Internal counters and retry metadata are part of implementation. Advanced media administration and recovery commands sit outside this sizing slice.
+
+\subsection{Functionality, Input, and Output List}
+
+The main functions are presented by the role that performs them. A higher role may perform shared staff work, so the shared rows are listed once.
+
+\begin{table}[htbp]
+\centering
+\caption{Clerk functionalities}
+\label{tab:fp-clerk}
+\begin{tabular}{@{}P{.24\linewidth}P{.31\linewidth}P{.37\linewidth}@{}}
+\toprule Functionality & Input & Output\\\midrule
+Staff access & Credentials or account action & Authorized session or clear refusal\\
+Catalogue and customers & SKU, filters or customer fields & Product availability or saved customer data\\
+Sales & Product lines, quantities, order action & Draft, confirmed hold, cancelled state, or issued sale and invoice\\
+Incoming payment & Sale, amount and payment method & Saved settlement result\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Manager functionalities}
+\label{tab:fp-manager}
+\begin{tabular}{@{}P{.24\linewidth}P{.31\linewidth}P{.37\linewidth}@{}}
+\toprule Functionality & Input & Output\\\midrule
+Products and purchases & Master data, supplier, quantities, costs & Saved catalogue or confirmed order\\
+Receipt & Order, acceptance and rejects & Receipt, purchase progress, stock movement\\
+Return and count & Original line or stock snapshot, quantity and reason & Posted return or count, movement where applicable\\
+Management reports & Product, date, or report selection & Ledger, stock/valuation, reconciliation, or export\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Administrator functionalities}
+\label{tab:fp-admin}
+\begin{tabular}{@{}P{.24\linewidth}P{.31\linewidth}P{.37\linewidth}@{}}
+\toprule Functionality & Input & Output\\\midrule
+Staff administration & Identity, role or status & Saved staff permissions and audit information\\
+Business settings & Business identity and tax defaults & Settings used by subsequent operations\\
+Catalogue import & Proposed rows and preview/commit action & Validation findings or accepted data\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Function Point Classification}
+
+An external input (EI) maintains data or controls processing. An external output (EO) provides a computed or formatted result. An external inquiry (EQ) retrieves information. An internal logical file (ILF) groups application-maintained business data. An external interface file (EIF) is a logical group maintained by another application. Stockroom takes CSV rows as input and does not consult an external business dataset in this sizing boundary, so the EIF count is zero.
+
+\begin{longtable}{@{}P{.08\linewidth}P{.15\linewidth}P{.70\linewidth}@{}}
+\caption{Counted functions and planning complexity bands}\label{tab:fp-list}\\
+\toprule Class & Band & Counted functions\\\midrule\endfirsthead
+\toprule Class & Band & Counted functions\\\midrule\endhead
+\bottomrule\endlastfoot
+EI & Low (7) & Sign in, sign out, change own password, maintain categories, maintain customers, maintain suppliers, maintain business settings.\\
+EI & Average (7) & Maintain products, manage staff, draft/confirm a purchase, reserve/cancel a sale, record settlement, post a count, commit product import.\\
+EI & High (3) & Post receipt, issue sale, post linked return.\\
+EO & Low (2) & Export stock balance, export movement history.\\
+EO & Average (2) & Build dashboard, calculate replenishment suggestions.\\
+EO & High (1) & Produce the valuation and reconciliation report family.\\
+EQ & Low (4) & View product detail, list categories, find a party, view own sale detail.\\
+EQ & Average (2) & Search movement history, inspect open purchase commitments.\\
+ILF & Low (4) & Categories, parties, business settings, audit history.\\
+ILF & Average (4) & Products and images, staff and sessions, invoices, movement ledger.\\
+ILF & High (1) & Inventory documents with line data, source links, and status.\\
+EIF & All (0) & No externally maintained dataset in scope.\\
+\end{longtable}
+
+The count groups related actions at the level of a user-facing function. Separate API requests may support the same recognized goal. For example, confirming or cancelling a sale changes its reservation state, while issuing produces an additional physical and financial record. Those distinctions matter more to sizing than the number of buttons or URLs. The classifications remain indicative because the practicum did not include a formal independent function-point count.
+
+\section{Identifying Complexity}
+
+The calculation uses standard unadjusted weights \cite{fpweights}. The scope and groupings are planning judgments. A formal count would enumerate each distinct user-recognizable data element (DET), referenced file group (FTR) for transactions, and record subgroup (RET) for data functions. The worked examples below show the basis of the planning bands and identify representative elements.
+
+\subsection{Complexity of Transition Functions (EI, EO, EQ)}
+
+In function point analysis these are transaction functions. Posting a receipt handles the proposal, current order, product balance, and ledger in one action. An inquiry reads fewer groups and changes no inventory state. Table~\ref{tab:fp-transition} shows how field and record-group choices affect the estimate.
+
+\begin{table}[htbp]
+\centering
+\caption{Representative transaction classifications}
+\label{tab:fp-transition}
+\begin{tabular}{@{}P{.19\linewidth}P{.36\linewidth}P{.23\linewidth}P{.15\linewidth}@{}}
+\toprule Action & Example user data elements & Referenced groups & Band and points\\\midrule
+Post receipt (EI) & Source order, accepted and rejected quantities, cost and notes & Documents, products, movements & High, 6\\
+Issue sale (EI) & Sale, selected quantities, price, discount, tax & Documents, products, movements, invoices & High, 6\\
+View product (EQ) & SKU or product reference, name, quantity & Product catalogue & Low, 3\\
+Export stock (EO) & Product and date filters, rendered balance and value fields & Products, movement history & Low, 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The examples illustrate the complexity bands. The point total uses the complete classification in Table~\ref{tab:fp-list}.
+
+\subsection{Complexity of Data Functions (ILF, EIF)}
+
+Inventory documents form a logical group with headers, embedded lines, source references and optional workflow data. Invoices form a distinct group because they preserve a business and line snapshot. Product images are stored independently of physical stock, but belong to the product catalogue for this estimate. Table~\ref{tab:fp-data} illustrates why a physical collection count and a function point count differ.
+
+\begin{table}[htbp]
+\centering
+\caption{Representative logical data classifications}
+\label{tab:fp-data}
+\begin{tabular}{@{}P{.22\linewidth}P{.43\linewidth}P{.25\linewidth}@{}}
+\toprule Data group & Representative data, record subgroups and purpose & Band and points\\\midrule
+Documents & Header, embedded lines, source references, return and settlement fields & High ILF, 15\\
+Products/images & Catalogue identity, stock and revision, image metadata & Average ILF, 10\\
+Invoices & Invoice identity, original business details and captured lines & Average ILF, 10\\
+Categories & Category identity, name and active status & Low ILF, 7\\
+External group & No separate external application-owned data consulted & EIF, 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Unadjusted function point summary}
+\label{tab:fp-total}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule Class & Low weighted & Average weighted & High weighted & Total\\\midrule
+EI & \(7(3)=21\) & \(7(4)=28\) & \(3(6)=18\) & 67\\
+EO & \(2(4)=8\) & \(2(5)=10\) & \(1(7)=7\) & 25\\
+EQ & \(4(3)=12\) & \(2(4)=8\) & \(0(6)=0\) & 20\\
+ILF & \(4(7)=28\) & \(4(10)=40\) & \(1(15)=15\) & 83\\
+EIF & 0 & 0 & 0 & 0\\
+\midrule Total & 69 & 86 & 40 & \textbf{195}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Transactional functions contribute 112 estimated points, and logical data contributes 83. Together they yield 195 unadjusted points.
+
+The 195 unadjusted function points measure scope. The effort calculation applies a separate productivity range and records the deployment and workload assumptions that affect the estimate.
+
+\subsection{Performance and Environment Impact (GSC)}
+
+The general system characteristics describe factors that can influence effort. Table~\ref{tab:gsc} records the available evidence for each. The available evidence supports using the unadjusted points for the effort calculation.
+
+\begin{longtable}{@{}P{.33\linewidth}P{.59\linewidth}@{}}
+\caption{General system characteristics and available evidence}\label{tab:gsc}\\
+\toprule Characteristic & Observation or unassessed condition\\\midrule\endfirsthead
+\toprule Characteristic & Observation or unassessed condition\\\midrule\endhead
+\bottomrule\endlastfoot
+Data communications & Browser and API exchange JSON. Deployment network conditions are unassessed.\\
+Distributed processing & Separate interface, application, and storage responsibilities. No distributed workload measure.\\
+Performance & Representative behavior checked. No measured throughput target.\\
+Heavily used configuration & Local development and isolated verification. Sustained operating load unassessed.\\
+Transaction rate & Same-item concurrency tested. Daily transaction rate unassessed.\\
+Online data entry & Interactive documents and CSV preview/commit.\\
+End-user efficiency & Role-based screens and explicit action feedback. Usability pilot pending.\\
+Online update & Inventory documents update current balances and linked records.\\
+Complex processing & Receipt limits, reservations, retry control, valuation and returns require validation.\\
+Reusability & Shared validation and storage operations serve several feature modules.\\
+Installation ease & Local deployment documented. Persistence requires replica-set configuration.\\
+Operational ease & Report filters, backup and restore tools are implemented. Operating procedure requires local ownership.\\
+Multiple sites & Single-location operation in scope.\\
+Facilitate change & Code is grouped by feature with architecture checks and regression tests.\\
+\end{longtable}
+
+\subsection{Final Effort Calculation}
+
+At 1.2--1.8 person-hours per point, the 195 unadjusted function points imply an estimated range of 234--351 person-hours. The midpoint is \(195 \times 1.5 = 292.5\) person-hours and is used in the effort distribution and cost estimate.
+
+\section{Detailed Effort Distribution}
+\label{sec:effort}
+
+\begin{figuregroup}
+Implementation accounts for the largest share because purchase, sale, and return operations update several linked records. Integration and verification account for a quarter of the estimate. They include checking the browser workflow and verifying writes in the persistent database. Table~\ref{tab:effort} and Figure~\ref{fig:effort-distribution} show the allocation of the 292.5 estimated person-hours.
+
+{\centering\captionsetup{type=table}
+\caption{Effort distribution and expected deliverables}
+\label{tab:effort}
+\begin{tabular}{@{}P{.35\linewidth}rrP{.31\linewidth}@{}}
+\toprule Phase & Share & Hours & Deliverable\\\midrule
+Requirements and review & 15\% & 43.9 & Scope and requirements\\
+Technical design & 20\% & 58.5 & Data and service design\\
+Implementation & 35\% & 102.4 & Integrated workflows\\
+Integration and verification & 25\% & 73.1 & Workflow and database evidence\\
+Handover documentation & 5\% & 14.6 & Demonstration and report\\
+\midrule Total & 100\% & 292.5 & \\\bottomrule
+\end{tabular}\par}
+
+\fixeddiagramfigure[.37]{effort-distribution}{Illustrative distribution of project effort}{fig:effort-distribution}
+\end{figuregroup}
+
+\Needspace{.74\textheight}
+\section{Project Schedule Chart}
+
+\begin{figuregroup}
+The reconstructed plan covers \PlacementPeriod. Review and design establish the data and validation requirements, and integration begins as each workflow becomes available for testing.
+
+The schedule shows dependencies and expected outputs. Data design follows agreement on products, parties, orders, and movements. Integration builds on completed workflows, and the handover draws on the verification record.
+
+\par\medskip
+{\centering
+\captionsetup{type=table}
+\caption{Project schedule, dependencies and deliverables}
+\label{tab:schedule}
+\begin{tabular}{@{}P{.22\linewidth}P{.13\linewidth}P{.27\linewidth}P{.29\linewidth}@{}}
+\toprule Phase & Weeks & Dependency & Expected output\\\midrule
+Requirements & 1--3 & Placement and workflow review & Scope and acceptance conditions\\
+Technical design & 2--5 & Confirmed stock and role rules & Collection and API design\\
+Implementation & 4--10 & Stable feature contracts & Purchases, sales and related operations\\
+Integration and checking & 7--12 & Runnable paths and sample records & Browser and persistent checks\\
+Documentation and handover & 11--13 & Integrated results & Demo, report and recovery notes\\
+\bottomrule
+\end{tabular}\par}
+
+\fixeddiagramfigure[.37]{project-schedule}{Reconstructed thirteen-week project schedule}{fig:schedule}
+\end{figuregroup}
+
+\addtocontents{lot}{\protect\newpage}
+\Needspace{.79\textheight}
+\section{Project Cost Estimation}
+\label{sec:cost}
+
+The estimate uses 292.5 person-hours at an assumed BDT 250 per hour. The tables itemize the direct costs and the contingency allowance.
+
+\costblock{Personnel cost estimate}{Development and verification & \(292.5 \times 250\) & 73,125.00\\}
+\costblock{Hardware cost estimate}{Existing development equipment & Assumed available & 0.00\\}
+\costblock{Software and hosting cost estimate}{Pilot hosting and backup & Illustrative allowance & 3,600.00\\}
+\costblock{Other cost estimate}{Demonstration and documentation & Illustrative allowance & 1,200.00\\}
+
+\begin{table}[htbp]
+\centering
+\caption{Grand total of illustrative project costs}
+\label{tab:cost}
+\begin{tabular}{@{}P{.68\linewidth}r@{}}
+\toprule Calculation & BDT\\\midrule
+Direct costs including labour & 77,925.00\\
+Contingency at 10\% & 7,792.50\\
+\midrule \textbf{Total} & \textbf{85,717.50}\\\bottomrule
+\end{tabular}
+\end{table}
+
+These figures demonstrate the relationship between functional scope, assumed effort, and cost. An operational budget would require actual staffing rates and service requirements.
